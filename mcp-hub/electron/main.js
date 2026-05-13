@@ -45,6 +45,20 @@ app.whenReady().then(createWindow);
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
+// Screenshot shortcut: CmdOrCtrl+Shift+S — captures the Vaultmap to /tmp/
+app.on("browser-window-focus", () => {
+    mainWindow?.webContents.on("before-input-event", (_, input) => {
+        if (input.key === "S" && input.control && input.shift && input.type === "keyDown") {
+            mainWindow?.webContents.capturePage().then((img) => {
+                const fs = require("fs");
+                const out = `/tmp/mcp-vault-${Date.now()}.png`;
+                fs.writeFileSync(out, img.toPNG());
+                console.log("📸 Screenshot saved:", out);
+            });
+        }
+    });
+});
+
 // ─── IPC HANDLERS (renderer → main → registry) ───────────────────────────────
 
 ipcMain.handle("registry:getStats",       ()               => getStats());

@@ -5,7 +5,23 @@ if (process.argv.includes("--mcp")) {
     return;
 }
 
+const fs = require("fs");
 const { app, BrowserWindow, ipcMain, dialog } = require("electron");
+
+// Headless capture mode: renders Vaultmap, saves PNG, exits
+if (process.argv.includes("--capture")) {
+    const out = process.argv[process.argv.indexOf("--capture") + 1] || "/tmp/mcp-vault.png";
+    app.whenReady().then(async () => {
+        const win = new BrowserWindow({ width: 1400, height: 900, show: false, webPreferences: { preload: require("path").join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false } });
+        await win.loadFile(require("path").join(__dirname, "../vaultmap.html"));
+        await new Promise(r => setTimeout(r, 3000));
+        const img = await win.webContents.capturePage();
+        fs.writeFileSync(out, img.toPNG());
+        console.log("Captured:", out, `(${img.getSize().width}x${img.getSize().height})`);
+        app.quit();
+    });
+    return;
+}
 const path = require("path");
 const {
     getAllTools, getAllCategories, findTools,

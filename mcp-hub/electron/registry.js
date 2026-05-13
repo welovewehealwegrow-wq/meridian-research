@@ -364,12 +364,20 @@ function findTools(query, category, limit) {
     const cleanCategory = normalizeCategory(category, false);
     const cleanLimit = normalizeLimit(limit);
     const terms = tokenizeSearchQuery(query);
-    const andQuery = terms.map((term) => `${term}*`).join(" AND ");
-    const orQuery = terms.map((term) => `${term}*`).join(" OR ");
+    // Use quote-wrapped terms to avoid FTS5 column-name parsing conflicts
+    // FTS5 default tokenizer splits on hyphens, so "mcp-hub" indexes as ["mcp", "hub"]
+    const andQuery = terms.map((term) => `"${term}"`).join(" AND ");
+    const orQuery = terms.map((term) => `"${term}"`).join(" OR ");
 
-    const results = runFtsSearch(andQuery, cleanCategory, cleanLimit);
-    if (results.length > 0 || terms.length === 1) return results;
-    return runFtsSearch(orQuery, cleanCategory, cleanLimit);
+    try {
+        const results = runFtsSearch(andQuery, cleanCategory, cleanLimit);
+        if (results.length > 0 || terms.length === 1) return results;
+    } catch {}
+    try {
+        return runFtsSearch(orQuery, cleanCategory, cleanLimit);
+    } catch {
+        return [];
+    }
 }
 
 function runFtsSearch(ftsQuery, category, limit) {
@@ -461,11 +469,13 @@ function tokenizeSearchQuery(query) {
     if (typeof query !== "string" || query.trim() === "") {
         throw new Error("query is required and must be a non-empty string.");
     }
+    // FTS5 default tokenizer splits on hyphens, so "mcp-hub" → ["mcp", "hub"]
+    // We preserve hyphens for LIKE-based findMemory, but strip for FTS5 MATCH
     const terms = query.toLowerCase().match(/[a-z0-9_]+/g);
     if (!terms || terms.length === 0) {
         throw new Error("query must contain at least one searchable letter or number.");
     }
-    return [...new Set(terms)];
+    return [...new Set(terms)].filter(Boolean);
 }
 
 function getAllTools(category) {
@@ -929,20 +939,46 @@ function setCurrentFocus(focus) {
 function findMemory(query, domain, limit) {
     const results = [];
     const max = Math.ceil((limit || 20) / 7);
-    const terms = (query || '').toLowerCase().split(/\s+/).filter(Boolean);
+    const raw = (query || '').toLowerCase();
+    const terms = raw.split(/\s+/).filter(Boolean);
     if (terms.length === 0) return results;
     const dom = domain ? domain.toUpperCase() : null;
+
+    // Fuzzy each term: strip trailing punctuation, keep hyphens within words
+    const clean = terms.map(t => t.replace(/[^a-z0-9_\-]+/g, '').replace(/^-+|-+$/g, '')).filter(Boolean);
+    if (clean.length === 0) return results;
 
     const trySearch = (table, label, nameField, descField, extraFields) => {
         if (dom && dom !== label) return;
         const searchFields = [nameField, descField, ...(extraFields || [])].filter(Boolean);
-        const likes = searchFields.map(f => `LOWER(${f}) LIKE ?`).join(' OR ');
+
+        // Build AND query first (all terms must match somewhere)
+        const andClauses = clean.map(t =>
+            searchFields.map(f => `LOWER(${f}) LIKE ?`).join(' OR ')
+        ).join(') AND (');
+        const andSql = `SELECT id, ${nameField || 'id'} AS name, ${descField || "''"} AS description FROM ${table} WHERE (${andClauses}) LIMIT ?`;
         const params = [];
-        terms.forEach(t => searchFields.forEach(() => params.push(`%${t}%`)));
-        const sql = `SELECT id, ${nameField || 'id'} AS name, ${descField || "''"} AS description FROM ${table} WHERE ${likes} LIMIT ?`;
+        clean.forEach(t => searchFields.forEach(() => params.push(`%${t}%`)));
         params.push(max);
+
         try {
-            const rows = db.prepare(sql).all(...params);
+            const rows = db.prepare(andSql).all(...params);
+            if (rows.length > 0) {
+                rows.forEach(r => results.push({ domain: label, id: r.id, name: r.name, description: (r.description || '').slice(0, 200) }));
+                return;
+            }
+        } catch {}
+
+        // Fallback: OR query (any term matches)
+        const orClauses = clean.map(t =>
+            searchFields.map(f => `LOWER(${f}) LIKE ?`).join(' OR ')
+        ).join(' OR ');
+        const orSql = `SELECT id, ${nameField || 'id'} AS name, ${descField || "''"} AS description FROM ${table} WHERE (${orClauses}) LIMIT ?`;
+        const orParams = [];
+        clean.forEach(t => searchFields.forEach(() => orParams.push(`%${t}%`)));
+        orParams.push(max);
+        try {
+            const rows = db.prepare(orSql).all(...orParams);
             rows.forEach(r => results.push({ domain: label, id: r.id, name: r.name, description: (r.description || '').slice(0, 200) }));
         } catch {}
     };

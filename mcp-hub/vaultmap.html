@@ -858,7 +858,6 @@ document.getElementById('brain-continue')?.addEventListener('click',async()=>{
 });
 
 async function loadRegistryTools(){
-  // Try window.mcpHub (Electron via preload.js)
   if(window.mcpHub){
     try{
       const tools=await window.mcpHub.getAllTools();
@@ -870,15 +869,41 @@ async function loadRegistryTools(){
       }
     }catch(e){console.warn('mcpHub.getAllTools failed:',e);}
   }
-  // Fallback: try electronAPI (legacy)
-  if(window.electronAPI){
-    try{
-      const tools=await window.electronAPI.getTools();
-      if(tools&&tools.length>0){registryTools=tools;ingestTools(tools);return;}
-    }catch(e){}
-  }
-  logEv('◈ registry: 0 tools (standalone MCP mode)','rgba(140,180,255,0.6)');
+  logEv('◈ registry: 0 tools','rgba(140,180,255,0.6)');
   registryTools=[];
+}
+
+async function loadDomainRecords(){
+  if(!window.mcpHub)return;
+  const domains=[
+    {fetch:()=>window.mcpHub.getDecisions(),region:'DECISIONS',nameField:'title',descField:'context'},
+    {fetch:()=>window.mcpHub.getProtocols(),region:'PROTOCOLS',nameField:'name',descField:'description'},
+    {fetch:()=>window.mcpHub.getDevlogEntries(50),region:'DEVLOG',nameField:'summary',descField:'details'},
+    {fetch:()=>window.mcpHub.getProjects(),region:'PROJECTS',nameField:'name',descField:'description'},
+    {fetch:()=>window.mcpHub.getKnowledgeNotes(),region:'KNOWLEDGE',nameField:'title',descField:'content'},
+    {fetch:()=>window.mcpHub.getCaptures(),region:'INBOX',nameField:'content',descField:'source'},
+  ];
+  for(const d of domains){
+    try{
+      const records=await d.fetch();
+      if(records&&records.length>0)ingestDomainRecords(records,d);
+    }catch(e){/*silent*/}
+  }
+}
+
+function ingestDomainRecords(records,{region,nameField,descField}){
+  records.forEach(rec=>{
+    const name=String(rec[nameField]||rec.id).slice(0,40);
+    if(nodes.find(n=>n.name===name))return;
+    const n=spawnNode(region,{
+      name,
+      desc:String(rec[descField]||'').slice(0,120)||name,
+      hardened:rec.status==='active'||rec.confidence>7,
+    },0.5);
+    const same=nodes.filter(x=>x.regionKey===region&&x!==n).slice(0,3);
+    same.forEach(x=>makeSynapse(n,x,0.1+Math.random()*0.2));
+  });
+  updateHUD();
 }
 
 function ingestTools(tools){
@@ -1195,8 +1220,12 @@ function animate(ts){
 }
 
 // ── BOOT ──────────────────────────────────────────────────────────────
-loadBrainStatus().then(loadRegistryTools);
-setInterval(loadRegistryTools,60000);
+async function boot(){
+  await loadBrainStatus();
+  await Promise.all([loadRegistryTools(), loadDomainRecords()]);
+}
+boot();
+setInterval(()=>{loadRegistryTools();loadDomainRecords();},30000);
 setInterval(refreshBrainStatus,30000);
 updateHUD();
 requestAnimationFrame(animate);

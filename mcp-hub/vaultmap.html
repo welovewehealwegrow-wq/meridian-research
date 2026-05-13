@@ -919,14 +919,12 @@ async function loadBrainStatus(){
   if(!window.mcpHub||!window.mcpHub.getBrainStatus)return;
   try{
     brainStatus=await window.mcpHub.getBrainStatus();
-    const pathEl=document.getElementById('brain-path');
-    if(pathEl)pathEl.textContent=brainStatus.brain_root||'No brain folder selected.';
     if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
     if(!brainStatus.configured){
-      document.getElementById('brain-setup')?.classList.add('visible');
-      logEv('◈ first run · choose brain folder','rgba(200,255,0,0.9)');
+      brainStatus=await window.mcpHub.useDefaultBrain();
+      if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+      logEv('◈ brain: '+brainStatus.brain_root,'rgba(200,255,0,0.7)');
     }else{
-      document.getElementById('brain-setup')?.classList.remove('visible');
       logEv('◈ brain: '+brainStatus.brain_root,'rgba(140,180,255,0.65)');
     }
   }catch(e){

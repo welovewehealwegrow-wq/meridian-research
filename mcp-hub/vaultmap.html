@@ -676,7 +676,8 @@ function spawnNode(regionKey,nodeSpec,stability){
     decayRate:isNow?0:(nodeSpec.hardened?R.decayBase*0.1:R.decayBase),
     activation:0,firingRate:0,pulseOffset:Math.random()*Math.PI*2,
     synapses:[],archived:false,basePos:grp.position.clone(),
-    toolData:nodeSpec.toolData||null
+    toolData:nodeSpec.toolData||null,
+    recordData:nodeSpec.recordData||null
   };
   meshToNode.set(mesh,data);nodeGrp.add(grp);nodes.push(data);
   return data;

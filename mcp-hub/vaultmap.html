@@ -26,30 +26,75 @@ canvas{display:block;width:100%!important;height:100%!important}
 
 /* ── NODE INFO PANEL ── */
 #node-info{
-  position:absolute;top:50%;right:18px;transform:translateY(-50%);
-  width:210px;
-  background:rgba(1,4,12,0.82);
-  border:1px solid rgba(200,255,0,0.15);
-  border-right:2px solid rgba(200,255,0,0.5);
-  border-radius:4px;padding:14px 16px;
-  color:rgba(200,230,255,0.85);font-size:10px;line-height:1.8;
-  backdrop-filter:blur(8px);
+  position:absolute;top:18px;right:18px;bottom:60px;
+  width:280px;
+  background:rgba(1,4,12,0.88);
+  border:1px solid rgba(200,255,0,0.12);
+  border-right:2px solid rgba(200,255,0,0.4);
+  border-radius:4px;
+  color:rgba(200,230,255,0.85);font-size:10px;line-height:1.7;
+  backdrop-filter:blur(10px);
   opacity:0;transition:opacity 0.25s;
+  display:flex;flex-direction:column;
+  overflow:hidden;z-index:100;
 }
 #node-info.visible{opacity:1}
-#node-info .node-name{font-size:12px;letter-spacing:0.15em;color:rgba(200,255,0,0.9);margin-bottom:6px;text-shadow:0 0 10px rgba(200,255,0,0.5)}
-#node-info .node-region{color:rgba(140,180,255,0.7);margin-bottom:8px;font-size:9px;letter-spacing:0.1em}
-#node-info .node-desc{color:rgba(160,200,255,0.6);font-size:9px;line-height:1.6;border-top:1px solid rgba(200,255,0,0.08);padding-top:8px;margin-top:4px}
-#node-info .stability-bar-wrap{margin-top:8px;height:2px;background:rgba(200,255,255,0.08);border-radius:1px}
-#node-info .stability-bar{height:100%;border-radius:1px;transition:width 0.4s;background:rgba(200,255,0,0.7);box-shadow:0 0 6px rgba(200,255,0,0.4)}
+#node-info-header{
+  padding:12px 14px 6px;flex-shrink:0;
+  border-bottom:1px solid rgba(200,255,0,0.06);
+}
+#node-info-body{
+  flex:1;overflow-y:auto;padding:8px 14px 10px;
+  scrollbar-width:thin;scrollbar-color:rgba(200,255,0,0.15) transparent;
+}
+#node-info .node-name{font-size:12px;letter-spacing:0.12em;color:rgba(200,255,0,0.9);margin-bottom:3px;text-shadow:0 0 10px rgba(200,255,0,0.4)}
+#node-info .node-region{color:rgba(140,180,255,0.6);margin-bottom:4px;font-size:8.5px;letter-spacing:0.1em}
+#node-info .node-badge{
+  display:inline-block;font-size:7.5px;padding:1px 6px;border-radius:2px;
+  letter-spacing:0.08em;margin-right:4px;margin-bottom:4px;
+}
+#node-info .badge-draft{background:rgba(200,255,0,0.05);border:1px solid rgba(200,255,0,0.15);color:rgba(200,255,0,0.5)}
+#node-info .badge-active{background:rgba(68,255,170,0.08);border:1px solid rgba(68,255,170,0.2);color:rgba(68,255,170,0.7)}
+#node-info .badge-hardened{background:rgba(255,204,34,0.08);border:1px solid rgba(255,204,34,0.2);color:rgba(255,204,34,0.7)}
+#node-info .badge-frequent{background:rgba(68,170,255,0.08);border:1px solid rgba(68,170,255,0.2);color:rgba(68,170,255,0.7)}
+#node-info .field-row{
+  display:flex;gap:6px;margin-bottom:4px;font-size:9px;line-height:1.6;
+}
+#node-info .field-label{color:rgba(140,180,255,0.45);width:60px;flex-shrink:0;letter-spacing:0.06em}
+#node-info .field-value{color:rgba(190,220,255,0.85);word-break:break-word;flex:1}
+#node-info .field-value.code{
+  font-family:'Courier New',monospace;font-size:7.5px;line-height:1.5;
+  background:rgba(200,255,0,0.03);padding:4px 6px;border-radius:2px;
+  border:1px solid rgba(200,255,0,0.06);max-height:80px;overflow-y:auto;
+  white-space:pre-wrap;
+}
 #node-info .inject-btn{
-  margin-top:10px;width:100%;padding:4px 0;
+  margin-top:6px;padding:4px 0;width:100%;
   background:rgba(200,255,0,0.06);border:1px solid rgba(200,255,0,0.2);
   color:rgba(200,255,0,0.7);font-family:'Courier New',monospace;font-size:8px;
   letter-spacing:0.12em;cursor:pointer;border-radius:2px;
   pointer-events:all;transition:all 0.2s;
 }
 #node-info .inject-btn:hover{background:rgba(200,255,0,0.14);color:rgba(200,255,0,1)}
+#node-info .quality-bar{margin-top:6px;height:2px;background:rgba(200,255,255,0.06);border-radius:1px}
+#node-info .quality-fill{height:100%;border-radius:1px;transition:width 0.4s;background:rgba(200,255,0,0.7);box-shadow:0 0 6px rgba(200,255,0,0.4)}
+
+/* ── HEALTH PANEL ── */
+#health-panel{
+  position:absolute;bottom:60px;left:18px;
+  width:180px;
+  background:rgba(1,4,12,0.78);
+  border:1px solid rgba(200,255,0,0.08);
+  border-left:2px solid rgba(200,255,0,0.2);
+  border-radius:3px;padding:9px 11px;
+  color:rgba(140,200,255,0.6);font-size:8.5px;line-height:1.7;
+  font-family:'Courier New',monospace;
+  backdrop-filter:blur(6px);
+  transition:opacity 0.3s;
+}
+#health-panel .hp-title{font-size:9px;letter-spacing:0.15em;color:rgba(200,255,0,0.7);margin-bottom:5px}
+#health-panel .hp-row{display:flex;justify-content:space-between}
+#health-panel .hp-label{color:rgba(140,180,255,0.4)}
 
 /* ── TITLE ── */
 #title{position:absolute;top:14px;left:18px;text-shadow:0 0 16px rgba(200,255,0,0.35)}
@@ -410,11 +455,20 @@ canvas{display:block;width:100%!important;height:100%!important}
   <div id="log"></div>
   <div id="hud">initialising vault...</div>
   <div id="node-info">
-    <div class="node-name" id="ni-name">—</div>
-    <div class="node-region" id="ni-region">—</div>
-    <div id="ni-desc" class="node-desc">—</div>
-    <div class="stability-bar-wrap"><div class="stability-bar" id="ni-bar" style="width:50%"></div></div>
-    <button class="inject-btn" id="ni-inject">⟶ INJECT INTO CHAT</button>
+    <div id="node-info-header">
+      <div class="node-name" id="ni-name">—</div>
+      <div class="node-region" id="ni-region">—</div>
+      <div id="ni-badges"></div>
+    </div>
+    <div id="node-info-body">
+      <div id="ni-fields"></div>
+      <div class="quality-bar"><div class="quality-fill" id="ni-bar" style="width:50%"></div></div>
+      <button class="inject-btn" id="ni-inject">⟶ INJECT INTO CHAT</button>
+    </div>
+  </div>
+  <div id="health-panel">
+    <div class="hp-title">◈ BRAIN HEALTH</div>
+    <div id="hp-rows"></div>
   </div>
   <div id="tip"></div>
   <div id="regions">
@@ -732,7 +786,63 @@ function showNodeInfo(n){
   selectedNode=n;
   document.getElementById('ni-name').textContent=n.name;
   document.getElementById('ni-region').textContent=`${n.region.label} · ${n.region.fullName}`;
-  document.getElementById('ni-desc').textContent=n.desc||'No description';
+  // Badges
+  const badges=[];
+  if(n.recordData?.status)badges.push(`<span class="node-badge badge-${n.recordData.status}">${n.recordData.status}</span>`);
+  if(n.recordData?.confidence>7)badges.push(`<span class="node-badge badge-hardened">confidence:${n.recordData.confidence}/10</span>`);
+  if(n.toolData?.use_count>3)badges.push(`<span class="node-badge badge-frequent">used ${n.toolData.use_count}x</span>`);
+  if(n.hardened)badges.push(`<span class="node-badge badge-hardened">hardened</span>`);
+  document.getElementById('ni-badges').innerHTML=badges.join('');
+  // Fields
+  const rd=n.recordData||n.toolData||{};
+  const fields=[];
+  const add=(label,val,code)=>{
+    if(val===undefined||val===null||val==='')return;
+    const v=String(val).slice(0,500);
+    fields.push(`<div class="field-row"><span class="field-label">${label}</span><span class="field-value${code?' code':''}">${v}</span></div>`);
+  };
+  if(n.toolData){
+    add('type',n.toolData.type);
+    add('category',n.toolData.category);
+    add('uses',n.toolData.use_count);
+    add('tags',n.toolData.tags);
+    add('content',n.toolData.content,true);
+  }else if(n.regionKey==='DECISIONS'){
+    add('context',rd.context);
+    add('decision',rd.decision,true);
+    add('consequences',rd.consequences);
+    add('confidence',rd.confidence);
+    add('tags',rd.tags);
+    add('created',rd.created_at);
+  }else if(n.regionKey==='PROTOCOLS'){
+    const steps=typeof rd.steps==='string'?JSON.parse(rd.steps||'[]'):(rd.steps||[]);
+    add('steps',steps.length+' steps');
+    add('tools',rd.required_tools?JSON.stringify(rd.required_tools):'');
+    add('tags',rd.tags);
+    add('created',rd.created_at);
+  }else if(n.regionKey==='DEVLOG'){
+    add('date',rd.date);
+    add('details',rd.details);
+    add('session',rd.session_id);
+    add('tags',rd.tags);
+  }else if(n.regionKey==='PROJECTS'){
+    add('status',rd.status);
+    add('tags',rd.tags);
+    add('created',rd.created_at);
+  }else if(n.regionKey==='KNOWLEDGE'){
+    add('source',rd.source);
+    add('content',rd.content,true);
+    add('tags',rd.tags);
+    add('created',rd.created_at);
+  }else if(n.regionKey==='INBOX'){
+    add('source',rd.source);
+    add('status',rd.status);
+    add('tags',rd.tags);
+    add('created',rd.created_at);
+  }else{
+    add('description',n.desc);
+  }
+  document.getElementById('ni-fields').innerHTML=fields.join('');
   document.getElementById('ni-bar').style.width=(n.stability*100).toFixed(0)+'%';
   nodeInfo.classList.add('visible');
 }
@@ -741,6 +851,25 @@ document.getElementById('ni-inject').addEventListener('click',()=>{
   if(!selectedNode)return;
   injectNodeToChat(selectedNode);
 });
+
+function updateHealthPanel(){
+  if(!brainStatus)return;
+  const c=brainCounts;
+  const rows=[
+    ['tools',String(c.tools).padStart(3),'#c8ff00'],
+    ['projects',String(c.projects).padStart(3),'#44ffaa'],
+    ['knowledge',String(c.knowledge).padStart(3),'#aa66ff'],
+    ['decisions',String(c.decisions).padStart(3),'#ffcc22'],
+    ['protocols',String(c.protocols).padStart(3),'#ff9944'],
+    ['devlog',String(c.devlog).padStart(3),'#44aaff'],
+    ['captures',String(c.captures).padStart(3),'#ff6633'],
+  ];
+  document.getElementById('hp-rows').innerHTML=rows.map(([l,v,cl])=>
+    `<div class="hp-row"><span class="hp-label">${l}</span><span style="color:${cl}">${v}</span></div>`
+  ).join('');
+  const hp=document.getElementById('health-panel');
+  hp.style.display=Object.values(c).some(v=>v>0)?'block':'none';
+}
 
 let hudT=0;
 function updateHUD(){
@@ -810,6 +939,7 @@ async function refreshBrainStatus(){
   try{
     brainStatus=await window.mcpHub.getBrainStatus();
     if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+    updateHealthPanel();
   }catch(e){/* silent refresh */}
 }
 
@@ -823,6 +953,7 @@ document.getElementById('brain-choose')?.addEventListener('click',async()=>{
     if(brainStatus){
       document.getElementById('brain-path').textContent=brainStatus.brain_root;
       if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+      updateHealthPanel();
       logEv('◈ brain configured','rgba(200,255,0,0.95)');
       document.getElementById('brain-setup')?.classList.remove('visible');
       await loadRegistryTools();
@@ -846,6 +977,7 @@ document.getElementById('brain-continue')?.addEventListener('click',async()=>{
     brainStatus=await window.mcpHub.useDefaultBrain();
     document.getElementById('brain-path').textContent=brainStatus.brain_root;
     if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+    updateHealthPanel();
     document.getElementById('brain-setup')?.classList.remove('visible');
     logEv('◈ using local default brain','rgba(140,180,255,0.7)');
     await loadRegistryTools();
@@ -899,11 +1031,13 @@ function ingestDomainRecords(records,{region,nameField,descField}){
       name,
       desc:String(rec[descField]||'').slice(0,120)||name,
       hardened:rec.status==='active'||rec.confidence>7,
+      recordData:rec,
     },0.5);
     const same=nodes.filter(x=>x.regionKey===region&&x!==n).slice(0,3);
     same.forEach(x=>makeSynapse(n,x,0.1+Math.random()*0.2));
   });
   updateHUD();
+  updateHealthPanel();
 }
 
 function ingestTools(tools){
@@ -923,16 +1057,20 @@ function ingestTools(tools){
   buildToolChips(tools);
   updateToolCount(tools.length);
   updateHUD();
+  updateHealthPanel();
   buildSystemPrompt();
 }
 
 function buildToolChips(tools){
   const list=document.getElementById('tool-chips-list');
   list.innerHTML='';
-  tools.slice(0,20).forEach(t=>{
+  tools.slice(0,30).forEach(t=>{
     const chip=document.createElement('div');
-    chip.className='tool-chip';chip.title=t.description||'';
-    chip.textContent=t.name;
+    chip.className='tool-chip';
+    const useCount=t.use_count||0;
+    const freq=useCount>8?'●':(useCount>3?'○':'');
+    chip.title=`${t.description||''} | used ${useCount}x | ${t.category}`;
+    chip.innerHTML=(freq?`<span style="color:${useCount>8?'#ffcc22':'#44aaff'};margin-right:4px">${freq}</span>`:'')+t.name;
     chip.onclick=()=>{
       const node=nodes.find(n=>n.name===t.name);
       if(node){activate(node,0.9,3);burst(node.grp.position,node.region.color);showNodeInfo(node);}
@@ -940,10 +1078,10 @@ function buildToolChips(tools){
     };
     list.appendChild(chip);
   });
-  if(tools.length>20){
+  if(tools.length>30){
     const more=document.createElement('div');
     more.style.cssText='font-size:8px;color:rgba(140,180,255,0.3);padding:3px 6px;letter-spacing:0.08em';
-    more.textContent=`+${tools.length-20} more`;list.appendChild(more);
+    more.textContent=`+${tools.length-30} more`;list.appendChild(more);
   }
 }
 
@@ -1223,11 +1361,13 @@ function animate(ts){
 async function boot(){
   await loadBrainStatus();
   await Promise.all([loadRegistryTools(), loadDomainRecords()]);
+  updateHealthPanel();
 }
 boot();
-setInterval(()=>{loadRegistryTools();loadDomainRecords();},30000);
+setInterval(()=>{loadRegistryTools();loadDomainRecords();updateHealthPanel();},30000);
 setInterval(refreshBrainStatus,30000);
 updateHUD();
+updateHealthPanel();
 requestAnimationFrame(animate);
 </script>
 </body>

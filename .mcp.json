@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "mcp-hub": {
+      "command": "node",
+      "args": [
+        "mcp-hub/electron/mcp-server.js"
+      ]
+    }
+  }
+}

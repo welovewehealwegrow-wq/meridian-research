@@ -1,0 +1,67 @@
+{
+    "name": "mcp-hub",
+    "version": "2.0.0",
+    "description": "Local-first tool registry. Build it once, use it forever.",
+    "author": "MCP-HUB",
+    "main": "electron/main.js",
+    "scripts": {
+        "start": "electron .",
+        "start:mcp": "electron . --mcp",
+        "mcp": "node electron/mcp-server.js",
+        "pack": "electron-builder",
+        "pack:linux": "electron-builder --linux",
+        "pack:win": "electron-builder --win",
+        "pack:mac": "electron-builder --mac"
+    },
+    "build": {
+        "appId": "local.mcp-hub.app",
+        "productName": "MCP-HUB",
+        "asar": true,
+        "files": [
+            "electron/**/*",
+            "vaultmap.html",
+            "README.md",
+            "evals.xml",
+            "package.json",
+            "node_modules/**/*"
+        ],
+        "extraFiles": [
+            {
+                "from": "data/.gitkeep",
+                "to": "data/.gitkeep"
+            }
+        ],
+        "directories": {
+            "output": "dist"
+        },
+        "linux": {
+            "target": [
+                "AppImage",
+                "zip"
+            ],
+            "category": "Utility"
+        },
+        "win": {
+            "target": [
+                "portable",
+                "zip"
+            ]
+        },
+        "mac": {
+            "target": [
+                "dmg",
+                "zip"
+            ],
+            "category": "public.app-category.productivity"
+        }
+    },
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.0.0",
+        "better-sqlite3": "^12.10.0",
+        "zod": "^3.22.0"
+    },
+    "devDependencies": {
+        "electron": "^29.0.0",
+        "electron-builder": "^24.0.0"
+    }
+}

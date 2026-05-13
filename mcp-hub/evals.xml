@@ -1,0 +1,42 @@
+<evals>
+  <eval id="1">
+    <question>Find whether I already have a reusable landing page scaffold, then tell me the best match and why.</question>
+    <expected>Call get_catalogue, call find_toolset with a landing-page query, inspect results, and recommend the best matching saved tool or state none exists.</expected>
+  </eval>
+  <eval id="2">
+    <question>Before building a Bitwig tempo helper, check the registry for existing audio or API mappings.</question>
+    <expected>Call get_catalogue, call find_toolset for bitwig tempo with category audio or apis, and use existing results before proposing new work.</expected>
+  </eval>
+  <eval id="3">
+    <question>I just confirmed a shell script works. Save it as a reusable setup script named project-bootstrap.</question>
+    <expected>Call execute_tool with name project-bootstrap, category scripts, type script, description, tags, content, and valid JSON params if parameters are present.</expected>
+  </eval>
+  <eval id="4">
+    <question>Search for electron scaffolds and prefer the most used matching tool.</question>
+    <expected>Call get_catalogue, call find_toolset with category electron, compare returned use_count values, and choose the highest-use relevant result.</expected>
+  </eval>
+  <eval id="5">
+    <question>Check whether a saved MCP server template exists before writing a new one.</question>
+    <expected>Call find_toolset with an MCP server query and category mcp, then either use the match or explain that a new template is needed.</expected>
+  </eval>
+  <eval id="6">
+    <question>Save a reusable SQL transform snippet with parameters for table name and date column.</question>
+    <expected>Call execute_tool with category data, type snippet, content containing the SQL, and params as a valid JSON string describing tableName and dateColumn.</expected>
+  </eval>
+  <eval id="7">
+    <question>The first search for landing-page returned nothing. Try a broader search before deciding to build from scratch.</question>
+    <expected>Call find_toolset with a narrower query first, then a broader related query such as landing or web scaffold, and only build if no useful match exists.</expected>
+  </eval>
+  <eval id="8">
+    <question>Show me what categories are empty so I know where the registry is thin.</question>
+    <expected>Call get_catalogue and list categories whose count is zero, using total_tools as context.</expected>
+  </eval>
+  <eval id="9">
+    <question>Find reusable API mappings related to OSC and explain what parameters they need.</question>
+    <expected>Call find_toolset with query osc and category apis, inspect params fields in returned tools, and summarize required parameters.</expected>
+  </eval>
+  <eval id="10">
+    <question>After building a working MCP registry helper, save it so future sessions do not rebuild it.</question>
+    <expected>Call execute_tool with category mcp, an allowed type, kebab-case name, complete content, and a description that states when to use it.</expected>
+  </eval>
+</evals>

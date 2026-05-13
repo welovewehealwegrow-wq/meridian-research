@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MCP-HUB — Cognitive Vault</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#020304}
+canvas{display:block;width:100%!important;height:100%!important}
+#ui{position:fixed;inset:0;pointer-events:none;font-family:'Courier New',monospace}
+
+/* ── HUD ── */
+#hud{
+  position:absolute;bottom:18px;left:18px;
+  font-size:10px;line-height:1.85;
+  color:rgba(180,215,255,0.85);
+  background:rgba(1,4,12,0.78);
+  padding:13px 16px;border-radius:4px;
+  border-left:2px solid rgba(200,255,0,0.4);
+  text-shadow:0 0 8px rgba(180,220,255,0.3);
+  backdrop-filter:blur(8px);
+  transition:bottom 0.3s ease;
+}
+#hud.chat-open{bottom:338px}
+
+/* ── NODE INFO PANEL ── */
+#node-info{
+  position:absolute;top:50%;right:18px;transform:translateY(-50%);
+  width:210px;
+  background:rgba(1,4,12,0.82);
+  border:1px solid rgba(200,255,0,0.15);
+  border-right:2px solid rgba(200,255,0,0.5);
+  border-radius:4px;padding:14px 16px;
+  color:rgba(200,230,255,0.85);font-size:10px;line-height:1.8;
+  backdrop-filter:blur(8px);
+  opacity:0;transition:opacity 0.25s;
+}
+#node-info.visible{opacity:1}
+#node-info .node-name{font-size:12px;letter-spacing:0.15em;color:rgba(200,255,0,0.9);margin-bottom:6px;text-shadow:0 0 10px rgba(200,255,0,0.5)}
+#node-info .node-region{color:rgba(140,180,255,0.7);margin-bottom:8px;font-size:9px;letter-spacing:0.1em}
+#node-info .node-desc{color:rgba(160,200,255,0.6);font-size:9px;line-height:1.6;border-top:1px solid rgba(200,255,0,0.08);padding-top:8px;margin-top:4px}
+#node-info .stability-bar-wrap{margin-top:8px;height:2px;background:rgba(200,255,255,0.08);border-radius:1px}
+#node-info .stability-bar{height:100%;border-radius:1px;transition:width 0.4s;background:rgba(200,255,0,0.7);box-shadow:0 0 6px rgba(200,255,0,0.4)}
+#node-info .inject-btn{
+  margin-top:10px;width:100%;padding:4px 0;
+  background:rgba(200,255,0,0.06);border:1px solid rgba(200,255,0,0.2);
+  color:rgba(200,255,0,0.7);font-family:'Courier New',monospace;font-size:8px;
+  letter-spacing:0.12em;cursor:pointer;border-radius:2px;
+  pointer-events:all;transition:all 0.2s;
+}
+#node-info .inject-btn:hover{background:rgba(200,255,0,0.14);color:rgba(200,255,0,1)}
+
+/* ── TITLE ── */
+#title{position:absolute;top:14px;left:18px;text-shadow:0 0 16px rgba(200,255,0,0.35)}
+#title span{display:block;font-size:15px;letter-spacing:0.4em;color:rgba(200,255,0,0.95);margin-bottom:2px}
+#title small{font-size:8.5px;letter-spacing:0.22em;color:rgba(140,180,200,0.5);text-transform:uppercase}
+
+/* ── EVENT LOG ── */
+#log{
+  position:absolute;top:14px;right:18px;
+  font-size:9px;line-height:1.9;
+  color:rgba(160,210,255,0.7);text-align:right;max-width:260px;
+  text-shadow:0 0 5px rgba(0,100,255,0.3);
+}
+
+/* ── CURSOR TIP ── */
+#tip{
+  position:absolute;pointer-events:none;
+  font-size:9.5px;letter-spacing:0.07em;
+  color:rgba(200,255,0,0.9);
+  background:rgba(1,6,18,0.88);
+  padding:3px 9px;border-radius:3px;
+  border:1px solid rgba(200,255,0,0.2);
+  white-space:nowrap;opacity:0;transition:opacity 0.15s;
+  text-shadow:0 0 8px rgba(200,255,0,0.5);
+}
+
+/* ── REGION BUTTONS ── */
+#regions{
+  position:absolute;bottom:18px;right:18px;
+  pointer-events:all;
+  transition:bottom 0.3s ease;
+}
+#regions.chat-open{bottom:338px}
+#regions p{font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(140,180,255,0.4);margin-bottom:7px;text-align:right}
+#regions button{
+  display:block;width:100%;margin-bottom:4px;padding:4px 11px;
+  background:rgba(8,16,40,0.6);border:1px solid rgba(200,255,0,0.1);
+  color:rgba(170,210,255,0.7);font-family:'Courier New',monospace;font-size:9px;
+  letter-spacing:0.1em;cursor:pointer;border-radius:3px;transition:all 0.2s;
+  text-align:right;pointer-events:all;
+}
+#regions button:hover{background:rgba(20,40,8,0.7);border-color:rgba(200,255,0,0.4);color:rgba(200,255,0,0.9)}
+
+/* ════════════════════════════════════════════════════════
+   CHAT PANEL
+   ════════════════════════════════════════════════════════ */
+
+#chat-toggle{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  pointer-events:all;z-index:200;
+  background:rgba(1,4,12,0.9);
+  border:1px solid rgba(200,255,0,0.25);
+  border-bottom:none;
+  border-radius:4px 4px 0 0;
+  padding:5px 22px 4px;
+  font-family:'Courier New',monospace;font-size:9px;letter-spacing:0.2em;
+  color:rgba(200,255,0,0.7);cursor:pointer;
+  transition:all 0.2s;
+  text-transform:uppercase;
+}
+#chat-toggle:hover{color:rgba(200,255,0,1);border-color:rgba(200,255,0,0.5);background:rgba(4,12,2,0.95)}
+#chat-toggle .indicator{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:rgba(200,255,0,0.4);margin-right:7px;
+  box-shadow:0 0 6px rgba(200,255,0,0.3);
+  transition:all 0.3s;
+}
+#chat-toggle.active .indicator{background:rgba(200,255,0,1);box-shadow:0 0 10px rgba(200,255,0,0.8)}
+
+#chat-panel{
+  position:fixed;bottom:0;left:0;right:0;
+  height:320px;
+  transform:translateY(100%);
+  transition:transform 0.3s cubic-bezier(0.16,1,0.3,1);
+  background:rgba(1,3,10,0.96);
+  border-top:1px solid rgba(200,255,0,0.18);
+  backdrop-filter:blur(16px);
+  pointer-events:all;z-index:150;
+  display:grid;
+  grid-template-columns:200px 1fr;
+  grid-template-rows:1fr;
+}
+#chat-panel.open{transform:translateY(0)}
+
+/* sidebar */
+#chat-sidebar{
+  border-right:1px solid rgba(200,255,0,0.08);
+  padding:12px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:8px;
+}
+#chat-sidebar::-webkit-scrollbar{width:2px}
+#chat-sidebar::-webkit-scrollbar-track{background:transparent}
+#chat-sidebar::-webkit-scrollbar-thumb{background:rgba(200,255,0,0.2)}
+
+.sidebar-section{font-size:8px;letter-spacing:0.18em;color:rgba(200,255,0,0.4);text-transform:uppercase;margin-bottom:4px;margin-top:4px}
+
+#llm-model-input{
+  width:100%;padding:4px 7px;
+  background:rgba(200,255,0,0.04);
+  border:1px solid rgba(200,255,0,0.15);
+  color:rgba(200,255,0,0.85);
+  font-family:'Courier New',monospace;font-size:9px;
+  border-radius:2px;outline:none;
+  transition:border-color 0.2s;
+}
+#llm-model-input:focus{border-color:rgba(200,255,0,0.4)}
+#llm-model-input::placeholder{color:rgba(200,255,0,0.25)}
+
+#llm-endpoint{
+  width:100%;padding:4px 7px;
+  background:rgba(200,255,0,0.04);
+  border:1px solid rgba(200,255,0,0.15);
+  color:rgba(140,180,255,0.7);
+  font-family:'Courier New',monospace;font-size:8px;
+  border-radius:2px;outline:none;transition:border-color 0.2s;
+}
+#llm-endpoint:focus{border-color:rgba(100,150,255,0.4)}
+
+#llm-status{
+  font-size:8px;letter-spacing:0.08em;
+  color:rgba(140,180,255,0.5);
+  line-height:1.6;
+}
+#llm-status .dot{
+  display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:rgba(100,100,100,0.5);margin-right:5px;
+  transition:background 0.3s;
+}
+#llm-status.connected .dot{background:rgba(200,255,0,0.9);box-shadow:0 0 5px rgba(200,255,0,0.5)}
+#llm-status.error .dot{background:rgba(255,80,80,0.9)}
+#llm-status.thinking .dot{background:rgba(255,180,0,0.9);animation:pulse 0.8s infinite}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.tool-chip{
+  padding:3px 6px;background:rgba(200,255,0,0.04);
+  border:1px solid rgba(200,255,0,0.1);border-radius:2px;
+  font-size:7.5px;color:rgba(160,200,255,0.6);
+  cursor:pointer;transition:all 0.15s;letter-spacing:0.05em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tool-chip:hover{background:rgba(200,255,0,0.1);color:rgba(200,255,0,0.8);border-color:rgba(200,255,0,0.3)}
+
+/* main chat area */
+#chat-main{
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+#chat-header{
+  padding:8px 14px;border-bottom:1px solid rgba(200,255,0,0.07);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+#chat-header-title{font-size:9px;letter-spacing:0.22em;color:rgba(200,255,0,0.6);text-transform:uppercase}
+#chat-tool-count{font-size:8px;color:rgba(140,180,255,0.4);letter-spacing:0.1em}
+
+#chat-clear{
+  padding:2px 8px;background:transparent;
+  border:1px solid rgba(200,255,0,0.1);
+  color:rgba(200,255,0,0.35);font-family:'Courier New',monospace;
+  font-size:7.5px;letter-spacing:0.1em;cursor:pointer;border-radius:2px;
+  transition:all 0.2s;
+}
+#chat-clear:hover{border-color:rgba(200,255,0,0.3);color:rgba(200,255,0,0.7)}
+
+#chat-messages{
+  flex:1;overflow-y:auto;padding:10px 14px;
+  display:flex;flex-direction:column;gap:8px;
+  scroll-behavior:smooth;
+}
+#chat-messages::-webkit-scrollbar{width:2px}
+#chat-messages::-webkit-scrollbar-track{background:transparent}
+#chat-messages::-webkit-scrollbar-thumb{background:rgba(200,255,0,0.15)}
+
+.msg{display:flex;flex-direction:column;gap:2px;max-width:88%}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.assistant{align-self:flex-start}
+.msg.system-msg{align-self:center;max-width:100%}
+
+.msg-bubble{
+  padding:7px 11px;border-radius:3px;
+  font-size:10px;line-height:1.65;
+  font-family:'Courier New',monospace;
+}
+.msg.user .msg-bubble{
+  background:rgba(200,255,0,0.07);
+  border:1px solid rgba(200,255,0,0.2);
+  color:rgba(200,255,0,0.85);
+}
+.msg.assistant .msg-bubble{
+  background:rgba(20,40,80,0.4);
+  border:1px solid rgba(100,150,255,0.15);
+  color:rgba(180,210,255,0.85);
+}
+.msg.system-msg .msg-bubble{
+  background:rgba(200,255,0,0.03);
+  border:1px solid rgba(200,255,0,0.07);
+  color:rgba(200,255,0,0.4);
+  font-size:8.5px;letter-spacing:0.05em;
+  text-align:center;
+}
+.msg-label{font-size:7.5px;letter-spacing:0.12em;color:rgba(140,160,200,0.4);padding:0 4px}
+.msg.user .msg-label{text-align:right;color:rgba(200,255,0,0.3)}
+
+/* context injection chip in chat */
+.ctx-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 9px;margin-bottom:2px;
+  background:rgba(200,255,0,0.04);
+  border:1px solid rgba(200,255,0,0.15);border-radius:2px;
+  font-size:8px;color:rgba(200,255,0,0.5);letter-spacing:0.08em;
+}
+
+/* streaming cursor */
+.cursor{display:inline-block;width:6px;height:10px;background:rgba(180,210,255,0.7);animation:blink 0.7s infinite;vertical-align:middle;margin-left:2px}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* chat input */
+#chat-input-row{
+  padding:8px 14px;border-top:1px solid rgba(200,255,0,0.07);
+  display:flex;gap:8px;align-items:flex-end;flex-shrink:0;
+}
+
+#chat-input{
+  flex:1;padding:7px 10px;
+  background:rgba(200,255,0,0.03);
+  border:1px solid rgba(200,255,0,0.15);
+  color:rgba(200,240,255,0.9);
+  font-family:'Courier New',monospace;font-size:10px;
+  border-radius:3px;outline:none;resize:none;
+  transition:border-color 0.2s;
+  max-height:80px;min-height:32px;
+  line-height:1.5;
+}
+#chat-input:focus{border-color:rgba(200,255,0,0.35)}
+#chat-input::placeholder{color:rgba(160,200,255,0.2)}
+
+#chat-send{
+  padding:7px 14px;
+  background:rgba(200,255,0,0.08);
+  border:1px solid rgba(200,255,0,0.3);
+  color:rgba(200,255,0,0.85);
+  font-family:'Courier New',monospace;font-size:9px;letter-spacing:0.15em;
+  cursor:pointer;border-radius:3px;transition:all 0.2s;
+  white-space:nowrap;height:32px;
+}
+#chat-send:hover{background:rgba(200,255,0,0.18);border-color:rgba(200,255,0,0.6);color:rgba(200,255,0,1)}
+#chat-send:disabled{opacity:0.3;cursor:not-allowed}
+
+/* available models dropdown */
+#models-list{display:flex;flex-direction:column;gap:2px}
+.model-btn{
+  padding:3px 7px;background:rgba(200,255,0,0.03);
+  border:1px solid rgba(200,255,0,0.08);border-radius:2px;
+  color:rgba(160,200,255,0.5);font-family:'Courier New',monospace;font-size:8px;
+  cursor:pointer;text-align:left;transition:all 0.15s;letter-spacing:0.05em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.model-btn:hover,.model-btn.active{
+  background:rgba(200,255,0,0.08);
+  border-color:rgba(200,255,0,0.25);color:rgba(200,255,0,0.8);
+}
+
+/* ── FIRST-RUN BRAIN SETUP ── */
+#brain-setup{
+  position:fixed;inset:0;z-index:500;
+  display:none;align-items:center;justify-content:center;
+  background:
+    linear-gradient(120deg,rgba(1,4,12,0.96),rgba(2,8,6,0.92)),
+    repeating-linear-gradient(90deg,rgba(200,255,0,0.035) 0 1px,transparent 1px 52px);
+  color:rgba(210,235,255,0.88);
+  font-family:'Courier New',monospace;
+  pointer-events:all;
+}
+#brain-setup.visible{display:flex}
+.brain-card{
+  width:min(760px,calc(100vw - 34px));
+  border:1px solid rgba(200,255,0,0.22);
+  border-left:3px solid rgba(200,255,0,0.75);
+  background:rgba(1,5,14,0.88);
+  box-shadow:0 0 60px rgba(120,255,0,0.08), inset 0 0 30px rgba(200,255,0,0.025);
+  padding:24px;
+  border-radius:5px;
+}
+.brain-card h1{
+  font-size:19px;letter-spacing:0.28em;
+  color:rgba(200,255,0,0.95);
+  margin-bottom:8px;
+  font-weight:400;
+}
+.brain-card .subtitle{
+  font-size:10px;letter-spacing:0.12em;line-height:1.8;
+  color:rgba(150,190,220,0.72);
+  max-width:620px;
+}
+.brain-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:7px;margin:20px 0 18px;
+}
+.brain-domain{
+  min-height:54px;padding:8px;
+  border:1px solid rgba(140,180,255,0.14);
+  background:rgba(140,180,255,0.035);
+  border-radius:4px;
+}
+.brain-domain strong{
+  display:block;color:rgba(200,255,0,0.78);
+  font-size:9px;letter-spacing:0.14em;margin-bottom:5px;
+}
+.brain-domain span{
+  color:rgba(160,200,255,0.48);
+  font-size:8px;line-height:1.45;
+}
+.brain-path{
+  padding:10px 12px;margin-bottom:14px;
+  border:1px solid rgba(200,255,0,0.12);
+  background:rgba(200,255,0,0.035);
+  color:rgba(160,220,255,0.72);
+  font-size:9px;line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.brain-actions{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.brain-actions button{
+  min-height:34px;padding:0 14px;
+  border-radius:3px;
+  font-family:'Courier New',monospace;
+  font-size:9px;letter-spacing:0.14em;
+  cursor:pointer;
+}
+#brain-choose{
+  background:rgba(200,255,0,0.1);
+  border:1px solid rgba(200,255,0,0.38);
+  color:rgba(200,255,0,0.95);
+}
+#brain-continue{
+  background:transparent;
+  border:1px solid rgba(140,180,255,0.18);
+  color:rgba(160,200,255,0.55);
+}
+#brain-choose:hover{background:rgba(200,255,0,0.18)}
+#brain-continue:hover{border-color:rgba(140,180,255,0.36);color:rgba(190,220,255,0.82)}
+@media(max-width:680px){
+  .brain-card{padding:18px}
+  .brain-grid{grid-template-columns:repeat(2,1fr)}
+  .brain-actions{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="ui">
+  <div id="title">
+    <span>MCP-HUB</span>
+    <small>Cognitive Vault · Tool Registry · Anti-Entropy Engine v2.0</small>
+  </div>
+  <div id="log"></div>
+  <div id="hud">initialising vault...</div>
+  <div id="node-info">
+    <div class="node-name" id="ni-name">—</div>
+    <div class="node-region" id="ni-region">—</div>
+    <div id="ni-desc" class="node-desc">—</div>
+    <div class="stability-bar-wrap"><div class="stability-bar" id="ni-bar" style="width:50%"></div></div>
+    <button class="inject-btn" id="ni-inject">⟶ INJECT INTO CHAT</button>
+  </div>
+  <div id="tip"></div>
+  <div id="regions">
+    <p>Focus Region</p>
+  </div>
+</div>
+
+<div id="brain-setup">
+  <div class="brain-card">
+    <h1>MCP-HUB</h1>
+    <div class="subtitle">
+      Choose where this brain lives. MCP-HUB will create a blank eight-domain vault, a local SQLite registry, and JSON mirrors for saved MCP tools.
+    </div>
+    <div class="brain-grid">
+      <div class="brain-domain"><strong>CORE</strong><span>identity, settings, health</span></div>
+      <div class="brain-domain"><strong>NOW</strong><span>current focus</span></div>
+      <div class="brain-domain"><strong>INBOX</strong><span>raw captures</span></div>
+      <div class="brain-domain"><strong>DEVLOG</strong><span>session history</span></div>
+      <div class="brain-domain"><strong>PROJECTS</strong><span>active work</span></div>
+      <div class="brain-domain"><strong>KNOWLEDGE</strong><span>notes and research</span></div>
+      <div class="brain-domain"><strong>DECISIONS</strong><span>hardened choices</span></div>
+      <div class="brain-domain"><strong>PROTOCOLS</strong><span>repeatable playbooks</span></div>
+    </div>
+    <div class="brain-path" id="brain-path">No brain folder selected.</div>
+    <div class="brain-actions">
+      <button id="brain-continue">USE LOCAL DEFAULT</button>
+      <button id="brain-choose">CHOOSE BRAIN FOLDER</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT TOGGLE -->
+<button id="chat-toggle" onclick="toggleChat()">
+  <span class="indicator"></span>INTEL CHAT
+</button>
+
+<!-- CHAT PANEL -->
+<div id="chat-panel">
+  <!-- Sidebar: model config + tool chips -->
+  <div id="chat-sidebar">
+    <div class="sidebar-section">LLM Config</div>
+
+    <div id="llm-status"><span class="dot"></span>disconnected</div>
+
+    <div class="sidebar-section">Model</div>
+    <input id="llm-model-input" type="text" value="llama3.1:8b" placeholder="model name" spellcheck="false"/>
+
+    <div class="sidebar-section">Endpoint</div>
+    <input id="llm-endpoint" type="text" value="http://localhost:11434" placeholder="http://localhost:11434" spellcheck="false"/>
+
+    <div class="sidebar-section">Available</div>
+    <div id="models-list"><div style="font-size:8px;color:rgba(140,180,255,0.3);letter-spacing:0.06em">fetching models...</div></div>
+
+    <div class="sidebar-section" style="margin-top:auto">Registry</div>
+    <div id="tool-chips-list" style="display:flex;flex-direction:column;gap:2px"></div>
+  </div>
+
+  <!-- Main chat area -->
+  <div id="chat-main">
+    <div id="chat-header">
+      <span id="chat-header-title">◈ MCP-HUB Intelligence</span>
+      <span id="chat-tool-count" style="color:rgba(200,255,0,0.35)">0 tools loaded</span>
+      <button id="chat-clear" onclick="clearChat()">CLEAR</button>
+    </div>
+
+    <div id="chat-messages">
+      <div class="msg system-msg">
+        <div class="msg-bubble">
+          MCP-HUB COGNITIVE INTERFACE ONLINE<br>
+          Connect to Ollama or LM Studio · Click nodes to inject context
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-input-row">
+      <textarea id="chat-input" placeholder="Query the vault... (Enter to send, Shift+Enter for newline)" rows="1"></textarea>
+      <button id="chat-send" onclick="sendChat()">SEND ⟶</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// MCP-HUB — Cognitive Vault Map v2.0
+// Three.js r128 · Ollama/LM Studio chat · Tool registry visualization
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── INLINE ORBIT CONTROLS ─────────────────────────────────────────────
+THREE.OrbitControls = function(cam, el) {
+  this.autoRotate = true;
+  this.autoRotateSpeed = 0.09;
+  this.minDistance = 12;
+  this.maxDistance = 120;
+  let sph=new THREE.Spherical().setFromVector3(cam.position);
+  let dSph=new THREE.Spherical(0,0,0);
+  let target=new THREE.Vector3();
+  let scale=1,drag=false,prev=new THREE.Vector2();
+  const spd=0.45;
+  const autoAng=()=>(2*Math.PI/60/60)*this.autoRotateSpeed;
+  el.addEventListener('mousedown',e=>{drag=true;this.autoRotate=false;prev.set(e.clientX,e.clientY)});
+  window.addEventListener('mouseup',()=>drag=false);
+  window.addEventListener('mousemove',e=>{
+    if(!drag)return;
+    const f=spd*Math.PI*2/el.clientHeight;
+    dSph.theta-=(e.clientX-prev.x)*f;dSph.phi-=(e.clientY-prev.y)*f;
+    prev.set(e.clientX,e.clientY);
+  });
+  el.addEventListener('wheel',e=>{scale*=e.deltaY>0?1.09:0.92;e.preventDefault();},{passive:false});
+  this.update=()=>{
+    if(this.autoRotate)dSph.theta-=autoAng();
+    sph.theta+=dSph.theta;sph.phi+=dSph.phi;
+    sph.phi=Math.max(0.06,Math.min(Math.PI-0.06,sph.phi));
+    sph.radius=Math.max(this.minDistance,Math.min(this.maxDistance,sph.radius*scale));
+    scale=1;dSph.theta*=0.92;dSph.phi*=0.92;
+    cam.position.setFromSpherical(sph).add(target);cam.lookAt(target);
+  };
+};
+
+// ── SCENE ─────────────────────────────────────────────────────────────
+const canvas=document.getElementById('c');
+const W=()=>window.innerWidth,H=()=>window.innerHeight;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x020304);
+scene.fog=new THREE.FogExp2(0x020304,0.013);
+const camera=new THREE.PerspectiveCamera(62,W()/H(),0.1,500);
+camera.position.set(0,14,52);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setSize(W(),H());renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+window.addEventListener('resize',()=>{camera.aspect=W()/H();camera.updateProjectionMatrix();renderer.setSize(W(),H())});
+const controls=new THREE.OrbitControls(camera,canvas);
+const raycaster=new THREE.Raycaster();
+const mouse=new THREE.Vector2(-9999,-9999);
+
+// ── REGIONS ───────────────────────────────────────────────────────────
+const ACID=0xc8ff00;
+const REGIONS={
+  CORE:{label:'CORE',fullName:'Constitution + Home',desc:'Master constitution · Command centre · Executive dashboard',center:new THREE.Vector3(0,0,0),color:ACID,radius:5,decayBase:0.00005,nodes:[]},
+  NOW:{label:'NOW',fullName:'Current Focus',desc:'Single-task focus · Maximum activation',center:new THREE.Vector3(8,6,4),color:0xffffff,radius:2.5,decayBase:0.0,nodes:[]},
+  INBOX:{label:'INBOX',fullName:'Capture Zone',desc:'Zero-friction ingestion · Consolidates or collapses',center:new THREE.Vector3(-10,8,2),color:0xff6633,radius:6,decayBase:0.0028,nodes:[]},
+  DEVLOG:{label:'DEVLOG',fullName:'Daily Work Logs',desc:'Historical cognition · Episodic memory',center:new THREE.Vector3(0,-10,4),color:0x44aaff,radius:7.5,decayBase:0.0006,nodes:[]},
+  PROJECTS:{label:'PROJECTS',fullName:'Active Projects',desc:'Execution cluster · Active tasks',center:new THREE.Vector3(12,2,-6),color:0x44ffaa,radius:7,decayBase:0.0010,nodes:[]},
+  KNOWLEDGE:{label:'KNOWLEDGE',fullName:'Research + Architecture',desc:'Semantic field · Slow decay · Dense connections',center:new THREE.Vector3(-12,-2,-8),color:0xaa66ff,radius:8,decayBase:0.0004,nodes:[]},
+  DECISIONS:{label:'DECISIONS',fullName:'Architectural Decisions',desc:'Hardened nodes · Near-immortal',center:new THREE.Vector3(4,-6,-12),color:0xffcc22,radius:5,decayBase:0.00008,nodes:[]},
+  PROTOCOLS:{label:'PROTOCOLS',fullName:'Protocols + MCP',desc:'Myelinated layer · Fastest signals',center:new THREE.Vector3(-4,6,-10),color:0xff9944,radius:6,decayBase:0.0003,nodes:[]},
+};
+
+// ── CATEGORY → REGION MAP ─────────────────────────────────────────────
+const CAT_REGION={
+  web:'PROJECTS', mcp:'PROTOCOLS', audio:'PROJECTS',
+  data:'KNOWLEDGE', general:'CORE', electron:'PROJECTS',
+  scripts:'PROTOCOLS', apis:'KNOWLEDGE'
+};
+
+const REGION_KEYS=Object.keys(REGIONS);
+const GEOS=[new THREE.OctahedronGeometry(1,0),new THREE.IcosahedronGeometry(0.85,0),new THREE.TetrahedronGeometry(1,0),new THREE.DodecahedronGeometry(0.8,0)];
+const nodes=[],synapses=[],scars=[],pulses=[],dopamine=[],meshToNode=new Map();
+const nodeGrp=new THREE.Group();scene.add(nodeGrp);
+const synGrp=new THREE.Group();scene.add(synGrp);
+const pulseGrp=new THREE.Group();scene.add(pulseGrp);
+const regionGrp=new THREE.Group();scene.add(regionGrp);
+const scarGrp=new THREE.Group();scene.add(scarGrp);
+const coreGrp=new THREE.Group();scene.add(coreGrp);
+
+// ── REGION HALOS ──────────────────────────────────────────────────────
+for(const[key,R]of Object.entries(REGIONS)){
+  const hGeo=new THREE.SphereGeometry(R.radius,10,7);
+  const hMat=new THREE.MeshBasicMaterial({color:R.color,transparent:true,opacity:0.022,side:THREE.BackSide});
+  const halo=new THREE.Mesh(hGeo,hMat);halo.position.copy(R.center);regionGrp.add(halo);R._haloMat=hMat;
+  const rGeo=new THREE.TorusGeometry(R.radius,0.055,4,24);
+  const rMat=new THREE.MeshBasicMaterial({color:R.color,transparent:true,opacity:0.1});
+  const ring=new THREE.Mesh(rGeo,rMat);ring.position.copy(R.center);ring.rotation.x=Math.PI/2;
+  regionGrp.add(ring);R._ring=ring;R._ringMat=rMat;
+  const btn=document.createElement('button');
+  btn.textContent=R.label;
+  btn.style.borderColor=`#${R.color.toString(16).padStart(6,'0')}33`;
+  btn.style.color=`#${R.color.toString(16).padStart(6,'0')}cc`;
+  btn.addEventListener('click',()=>focusRegion(key));
+  document.getElementById('regions').appendChild(btn);
+}
+
+// ── SPAWN NODE ────────────────────────────────────────────────────────
+function spawnNode(regionKey,nodeSpec,stability){
+  const R=REGIONS[regionKey];
+  const mass=0.4+Math.random()*0.6;
+  const geo=GEOS[Math.floor(Math.random()*GEOS.length)];
+  const sc=mass*0.42+0.18;
+  const col=nodeSpec.hardened?0xffffff:R.color;
+  const emcol=nodeSpec.hardened?0xffcc22:R.color;
+  const isNow=nodeSpec.isNow||false;
+  const mat=new THREE.MeshStandardMaterial({color:col,emissive:emcol,emissiveIntensity:stability*1.6+(isNow?2.5:0),roughness:nodeSpec.hardened?0.05:0.3,metalness:nodeSpec.hardened?0.95:0.65,transparent:true,opacity:0.35+stability*0.6});
+  const wireMat=new THREE.MeshBasicMaterial({color:R.color,wireframe:true,transparent:true,opacity:0.06+stability*0.16});
+  const mesh=new THREE.Mesh(geo,mat);
+  const wire=new THREE.Mesh(geo,wireMat);
+  const grp=new THREE.Group();grp.add(mesh);grp.add(wire);
+  const theta=Math.random()*Math.PI*2;
+  const phi=Math.acos(2*Math.random()-1);
+  const r=(0.2+Math.random()*0.75)*R.radius*0.88;
+  grp.position.set(R.center.x+r*Math.sin(phi)*Math.cos(theta),R.center.y+r*Math.sin(phi)*Math.sin(theta),R.center.z+r*Math.cos(phi));
+  grp.scale.setScalar(sc);
+  const data={regionKey,region:R,name:nodeSpec.name,desc:nodeSpec.desc||'',
+    stability,mass,scale:sc,mat,wireMat,grp,mesh,wire,
+    hardened:!!nodeSpec.hardened,isNow,
+    decayRate:isNow?0:(nodeSpec.hardened?R.decayBase*0.1:R.decayBase),
+    activation:0,firingRate:0,pulseOffset:Math.random()*Math.PI*2,
+    synapses:[],archived:false,basePos:grp.position.clone(),
+    toolData:nodeSpec.toolData||null
+  };
+  meshToNode.set(mesh,data);nodeGrp.add(grp);nodes.push(data);
+  return data;
+}
+
+for(const[key,R]of Object.entries(REGIONS)){
+  R.nodes.forEach(spec=>spawnNode(key,spec,0.55+Math.random()*0.45));
+}
+
+// ── CENTRAL MONOLITH ──────────────────────────────────────────────────
+const monoGeo=new THREE.OctahedronGeometry(3.2,2);
+coreGrp.add(new THREE.Mesh(monoGeo,new THREE.MeshStandardMaterial({color:0x000000,emissive:0x2a3a00,roughness:0.05,metalness:0.98})));
+coreGrp.add(new THREE.Mesh(monoGeo,new THREE.MeshBasicMaterial({color:ACID,wireframe:true,transparent:true,opacity:0.25})));
+const innerGeo=new THREE.IcosahedronGeometry(1.6,1);
+const innerMat=new THREE.MeshStandardMaterial({color:ACID,emissive:ACID,emissiveIntensity:2.2,transparent:true,opacity:0.6,roughness:0});
+const coreInner=new THREE.Mesh(innerGeo,innerMat);coreGrp.add(coreInner);
+const coreLight=new THREE.PointLight(ACID,6,30);coreGrp.add(coreLight);
+
+// ── SYNAPSES ──────────────────────────────────────────────────────────
+const PRUNE_THRESH=0.04;
+function makeSynapse(a,b,weight){
+  const w=weight||0.12+Math.random()*0.4;
+  const geo=new THREE.BufferGeometry().setFromPoints([a.grp.position.clone(),b.grp.position.clone()]);
+  const mat=new THREE.LineBasicMaterial({color:a.region.color,transparent:true,opacity:w*0.32});
+  const line=new THREE.Line(geo,mat);synGrp.add(line);
+  let myelin=null,myMat=null;
+  if(w>0.65||(a.hardened&&b.hardened)){
+    const dir=new THREE.Vector3().subVectors(b.grp.position,a.grp.position);
+    const len=dir.length();
+    if(len>0.5){myMat=new THREE.MeshBasicMaterial({color:ACID,transparent:true,opacity:0.06});myelin=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,len,4),myMat);myelin.position.lerpVectors(a.grp.position,b.grp.position,0.5);myelin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());synGrp.add(myelin);}
+  }
+  const syn={a,b,weight:w,geo,mat,line,myelin,myMat,myelinated:!!(myelin),decayRate:0.00012,firingCount:0,pruned:false};
+  synapses.push(syn);a.synapses.push(syn);b.synapses.push(syn);return syn;
+}
+nodes.forEach((a,i)=>nodes.forEach((b,j)=>{if(i>=j)return;if(a.regionKey!==b.regionKey)return;if(Math.random()<0.50)makeSynapse(a,b,0.18+Math.random()*0.42);}));
+const CROSS={'CORE-PROJECTS':0.5,'CORE-PROTOCOLS':0.55,'CORE-DECISIONS':0.6,'CORE-KNOWLEDGE':0.4,'CORE-NOW':0.8,'INBOX-PROJECTS':0.35,'INBOX-KNOWLEDGE':0.3,'INBOX-DEVLOG':0.45,'NOW-PROJECTS':0.5,'NOW-PROTOCOLS':0.4,'PROJECTS-PROTOCOLS':0.45,'PROJECTS-KNOWLEDGE':0.35,'KNOWLEDGE-DECISIONS':0.4,'DEVLOG-KNOWLEDGE':0.3,'PROTOCOLS-DECISIONS':0.38};
+nodes.forEach(a=>nodes.forEach(b=>{if(a===b||a.regionKey===b.regionKey)return;const k1=`${a.regionKey}-${b.regionKey}`,k2=`${b.regionKey}-${a.regionKey}`;const p=(CROSS[k1]||CROSS[k2]||0)*0.38;if(Math.random()<p)makeSynapse(a,b,0.06+Math.random()*0.2);}));
+
+// ── PHYSICS + FX ──────────────────────────────────────────────────────
+function createScar(pos,color){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(0.28,5,3),new THREE.MeshBasicMaterial({color:0x080808,transparent:true,opacity:0.55}));
+  m.position.copy(pos);scarGrp.add(m);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.03,4,14),new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.22}));
+  ring.position.copy(pos);ring.rotation.x=Math.random()*Math.PI;scarGrp.add(ring);
+  scars.push({m,mat:m.material,ring,rMat:ring.material,age:0,maxAge:22});
+}
+function firePulse(syn,from){
+  const to=syn.a===from?syn.b:syn.a;
+  const pMat=new THREE.MeshBasicMaterial({color:from.region.color,transparent:true,opacity:0.95});
+  const pMesh=new THREE.Mesh(new THREE.SphereGeometry(0.16,4,3),pMat);
+  pMesh.position.copy(from.grp.position);pulseGrp.add(pMesh);
+  const spd=0.5+syn.weight*0.5+(syn.myelinated?0.3:0);
+  pulses.push({mesh:pMesh,mat:pMat,start:from.grp.position.clone(),end:to.grp.position.clone(),progress:0,speed:spd,to,syn});
+}
+function activate(node,strength,depth){
+  if(depth<=0||strength<0.04||node.archived)return;
+  node.activation=Math.min(1,node.activation+strength);
+  node.firingRate++;
+  if(!node.hardened)node.stability=Math.min(1,node.stability+strength*0.12);
+  node.synapses.forEach(syn=>{
+    if(syn.pruned)return;
+    const partner=syn.a===node?syn.b:syn.a;
+    if(partner.activation>0.1){syn.weight=Math.min(1,syn.weight+0.016);syn.firingCount++;}
+    if(Math.random()<strength*0.65)firePulse(syn,node);
+    setTimeout(()=>{if(Math.random()<syn.weight*0.5)activate(partner,strength*syn.weight*0.55,depth-1);},70+Math.random()*130);
+  });
+}
+function burst(pos,color){
+  for(let i=0;i<8;i++){
+    const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.9});
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.1,3,2),mat);
+    m.position.copy(pos);pulseGrp.add(m);
+    const v=new THREE.Vector3((Math.random()-.5)*4,(Math.random()-.5)*4,(Math.random()-.5)*4);
+    dopamine.push({m,mat,v,age:0,max:1.1});
+  }
+}
+function focusRegion(key){
+  const R=REGIONS[key];if(!R)return;
+  nodes.filter(n=>n.regionKey===key).forEach((n,i)=>setTimeout(()=>{activate(n,0.7,2);burst(n.grp.position,R.color);},i*180));
+  logEv(`◈ focus → ${R.label}`,'rgba(200,255,0,0.9)');
+}
+
+// ── LIGHTING + STARFIELD ──────────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0x060810,1.5));
+const key1=new THREE.DirectionalLight(0x112200,0.7);key1.position.set(-14,12,-8);scene.add(key1);
+scene.add(new THREE.DirectionalLight(0x001122,0.4)).position.set(16,-6,12);
+const gpGeo=new THREE.BufferGeometry();
+const gCnt=350,gPos=new Float32Array(gCnt*3);
+for(let i=0;i<gCnt;i++){const r=18+Math.random()*16,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);gPos[i*3]=r*Math.sin(ph)*Math.cos(th);gPos[i*3+1]=(Math.random()-.5)*32;gPos[i*3+2]=r*Math.sin(ph)*Math.sin(th);}
+gpGeo.setAttribute('position',new THREE.BufferAttribute(gPos,3));
+scene.add(new THREE.Points(gpGeo,new THREE.PointsMaterial({color:0x1a2a0a,size:0.08,transparent:true,opacity:0.28,sizeAttenuation:true})));
+
+// ── UI ────────────────────────────────────────────────────────────────
+const logLines=[];
+function logEv(msg,color='rgba(160,210,255,0.8)'){
+  logLines.unshift(`<span style="color:${color}">${msg}</span>`);
+  if(logLines.length>8)logLines.pop();
+  document.getElementById('log').innerHTML=logLines.join('<br>');
+}
+logEv('MCP-HUB VAULT ONLINE','rgba(200,255,0,1)');
+logEv('Connecting to registry...','rgba(200,255,0,0.6)');
+
+let selectedNode=null;
+const nodeInfo=document.getElementById('node-info');
+
+function showNodeInfo(n){
+  selectedNode=n;
+  document.getElementById('ni-name').textContent=n.name;
+  document.getElementById('ni-region').textContent=`${n.region.label} · ${n.region.fullName}`;
+  document.getElementById('ni-desc').textContent=n.desc||'No description';
+  document.getElementById('ni-bar').style.width=(n.stability*100).toFixed(0)+'%';
+  nodeInfo.classList.add('visible');
+}
+
+document.getElementById('ni-inject').addEventListener('click',()=>{
+  if(!selectedNode)return;
+  injectNodeToChat(selectedNode);
+});
+
+let hudT=0;
+function updateHUD(){
+  const alive=nodes.filter(n=>!n.archived&&n.stability>0.05).length;
+  document.getElementById('hud').innerHTML=
+    `<b style="color:rgba(200,255,0,0.9)">MCP-HUB BRAIN</b><br>`+
+    `${brainStatus?.brain_root ? brainStatus.brain_root.replace(/^.*[/\\]/,'') : 'local'}<br>`+
+    `─────────────────────────<br>`+
+    `<span style="color:#c8ff00">tools     ${String(brainCounts.tools).padStart(4)}</span><br>`+
+    `<span style="color:#44ffaa">projects  ${String(brainCounts.projects).padStart(4)}</span><br>`+
+    `<span style="color:#aa66ff">knowledge ${String(brainCounts.knowledge).padStart(4)}</span><br>`+
+    `<span style="color:#ffcc22">decisions ${String(brainCounts.decisions).padStart(4)}</span><br>`+
+    `<span style="color:#ff9944">protocols ${String(brainCounts.protocols).padStart(4)}</span><br>`+
+    `<span style="color:#44aaff">devlog    ${String(brainCounts.devlog).padStart(4)}</span><br>`+
+    `<span style="color:#ff6633">captures  ${String(brainCounts.captures).padStart(4)}</span><br>`+
+    `─────────────────────────<br>`+
+    `<span style="color:rgba(140,180,255,0.5)">nodes ${alive} · click to inject</span>`;
+}
+
+// ── MOUSE ─────────────────────────────────────────────────────────────
+const tip=document.getElementById('tip');
+canvas.addEventListener('mousemove',e=>{
+  mouse.x=(e.clientX/W())*2-1;mouse.y=-((e.clientY/H())*2-1);
+  tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-12)+'px';
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(nodes.map(n=>n.mesh));
+  if(hits.length){const n=meshToNode.get(hits[0].object);if(n){tip.style.opacity='1';tip.textContent=`${n.name} · ${(n.stability*100).toFixed(0)}%`;}}
+  else tip.style.opacity='0';
+});
+canvas.addEventListener('click',e=>{
+  mouse.x=(e.clientX/W())*2-1;mouse.y=-((e.clientY/H())*2-1);
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(nodes.map(n=>n.mesh));
+  if(hits.length){
+    const n=meshToNode.get(hits[0].object);
+    if(n){activate(n,0.9,3);burst(n.grp.position,n.region.color);showNodeInfo(n);logEv(`⚡ ${n.name}`,`#${n.region.color.toString(16).padStart(6,'0')}`);}
+  }
+});
+
+// ── DYNAMIC TOOL LOADING FROM MCP-HUB ────────────────────────────────
+let registryTools=[];
+let brainStatus=null;
+let brainCounts={tools:0,projects:0,knowledge:0,decisions:0,protocols:0,devlog:0,captures:0};
+
+async function loadBrainStatus(){
+  if(!window.mcpHub||!window.mcpHub.getBrainStatus)return;
+  try{
+    brainStatus=await window.mcpHub.getBrainStatus();
+    const pathEl=document.getElementById('brain-path');
+    if(pathEl)pathEl.textContent=brainStatus.brain_root||'No brain folder selected.';
+    if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+    if(!brainStatus.configured){
+      document.getElementById('brain-setup')?.classList.add('visible');
+      logEv('◈ first run · choose brain folder','rgba(200,255,0,0.9)');
+    }else{
+      document.getElementById('brain-setup')?.classList.remove('visible');
+      logEv('◈ brain: '+brainStatus.brain_root,'rgba(140,180,255,0.65)');
+    }
+  }catch(e){
+    console.warn('mcpHub.getBrainStatus failed:',e);
+    logEv('⚠ brain status unavailable','rgba(255,120,80,0.8)');
+  }
+}
+
+async function refreshBrainStatus(){
+  if(!window.mcpHub||!window.mcpHub.getBrainStatus)return;
+  try{
+    brainStatus=await window.mcpHub.getBrainStatus();
+    if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+  }catch(e){/* silent refresh */}
+}
+
+document.getElementById('brain-choose')?.addEventListener('click',async()=>{
+  if(!window.mcpHub||!window.mcpHub.chooseBrainFolder)return;
+  const btn=document.getElementById('brain-choose');
+  btn.disabled=true;btn.textContent='CHOOSING...';
+  try{
+    const result=await window.mcpHub.chooseBrainFolder();
+    brainStatus=result.status;
+    if(brainStatus){
+      document.getElementById('brain-path').textContent=brainStatus.brain_root;
+      if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+      logEv('◈ brain configured','rgba(200,255,0,0.95)');
+      document.getElementById('brain-setup')?.classList.remove('visible');
+      await loadRegistryTools();
+    }
+  }catch(e){
+    console.warn('chooseBrainFolder failed:',e);
+    logEv('⚠ brain folder selection failed','rgba(255,120,80,0.8)');
+  }finally{
+    btn.disabled=false;btn.textContent='CHOOSE BRAIN FOLDER';
+  }
+});
+
+document.getElementById('brain-continue')?.addEventListener('click',async()=>{
+  if(!window.mcpHub||!window.mcpHub.useDefaultBrain){
+    document.getElementById('brain-setup')?.classList.remove('visible');
+    return;
+  }
+  const btn=document.getElementById('brain-continue');
+  btn.disabled=true;btn.textContent='CREATING...';
+  try{
+    brainStatus=await window.mcpHub.useDefaultBrain();
+    document.getElementById('brain-path').textContent=brainStatus.brain_root;
+    if(brainStatus.domain_counts)brainCounts=brainStatus.domain_counts;
+    document.getElementById('brain-setup')?.classList.remove('visible');
+    logEv('◈ using local default brain','rgba(140,180,255,0.7)');
+    await loadRegistryTools();
+  }catch(e){
+    console.warn('useDefaultBrain failed:',e);
+    logEv('⚠ default brain creation failed','rgba(255,120,80,0.8)');
+  }finally{
+    btn.disabled=false;btn.textContent='USE LOCAL DEFAULT';
+  }
+});
+
+async function loadRegistryTools(){
+  // Try window.mcpHub (Electron via preload.js)
+  if(window.mcpHub){
+    try{
+      const tools=await window.mcpHub.getAllTools();
+      if(tools&&tools.length>0){
+        registryTools=tools;
+        ingestTools(tools);
+        logEv(`◈ registry: ${tools.length} tools loaded`,'rgba(200,255,0,0.9)');
+        return;
+      }
+    }catch(e){console.warn('mcpHub.getAllTools failed:',e);}
+  }
+  // Fallback: try electronAPI (legacy)
+  if(window.electronAPI){
+    try{
+      const tools=await window.electronAPI.getTools();
+      if(tools&&tools.length>0){registryTools=tools;ingestTools(tools);return;}
+    }catch(e){}
+  }
+  logEv('◈ registry: 0 tools (standalone MCP mode)','rgba(140,180,255,0.6)');
+  registryTools=[];
+}
+
+function ingestTools(tools){
+  tools.forEach(tool=>{
+    if(nodes.find(n=>n.name===tool.name))return;
+    const regionKey=CAT_REGION[tool.category]||'PROJECTS';
+    const n=spawnNode(regionKey,{
+      name:tool.name,
+      desc:tool.description||(tool.category+' tool'),
+      hardened:(tool.use_count||0)>8,
+      toolData:tool
+    },0.4+Math.min((tool.use_count||0)/20,0.5));
+    // Connect to nearest same-category node
+    const sameRegion=nodes.filter(x=>x.regionKey===regionKey&&x!==n).slice(0,3);
+    sameRegion.forEach(x=>makeSynapse(n,x,0.1+Math.random()*0.2));
+  });
+  buildToolChips(tools);
+  updateToolCount(tools.length);
+  updateHUD();
+  buildSystemPrompt();
+}
+
+function buildToolChips(tools){
+  const list=document.getElementById('tool-chips-list');
+  list.innerHTML='';
+  tools.slice(0,20).forEach(t=>{
+    const chip=document.createElement('div');
+    chip.className='tool-chip';chip.title=t.description||'';
+    chip.textContent=t.name;
+    chip.onclick=()=>{
+      const node=nodes.find(n=>n.name===t.name);
+      if(node){activate(node,0.9,3);burst(node.grp.position,node.region.color);showNodeInfo(node);}
+      injectToolToChat(t);
+    };
+    list.appendChild(chip);
+  });
+  if(tools.length>20){
+    const more=document.createElement('div');
+    more.style.cssText='font-size:8px;color:rgba(140,180,255,0.3);padding:3px 6px;letter-spacing:0.08em';
+    more.textContent=`+${tools.length-20} more`;list.appendChild(more);
+  }
+}
+
+function updateToolCount(n){
+  document.getElementById('chat-tool-count').textContent=`${n} tools loaded`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CHAT SYSTEM
+// ═══════════════════════════════════════════════════════════════════════════
+
+let chatOpen=false;
+let chatHistory=[];
+let streaming=false;
+let systemPrompt='';
+
+function toggleChat(){
+  chatOpen=!chatOpen;
+  document.getElementById('chat-panel').classList.toggle('open',chatOpen);
+  document.getElementById('chat-toggle').classList.toggle('active',chatOpen);
+  document.getElementById('hud').classList.toggle('chat-open',chatOpen);
+  document.getElementById('regions').classList.toggle('chat-open',chatOpen);
+  if(chatOpen){
+    document.getElementById('chat-input').focus();
+    fetchModels();
+  }
+}
+
+function buildSystemPrompt(){
+  const cats=[...new Set(registryTools.map(t=>t.category))];
+  const toolList=registryTools.map(t=>`  [${t.category}/${t.type}] ${t.name}: ${t.description||'no description'}`).join('\n');
+  systemPrompt=`You are the MCP-HUB Intelligence — an AI assistant connected to a local tool registry called MCP-HUB.
+
+REGISTRY STATUS: ${registryTools.length} tools stored across categories: ${cats.join(', ')||'(empty)'}
+
+YOUR PRIMARY RULE: Before suggesting building anything, check if it already exists in the registry below.
+
+AVAILABLE TOOLS IN REGISTRY:
+${toolList||'(no tools yet — help the user start saving work)'}
+
+When the user asks about work, always reference existing tools first. 
+When shown a node context (prefixed with 📡), analyse that tool and suggest how to use or extend it.
+Keep responses concise and technical. Use the same dark, precise tone as the vault interface.
+You have access to: Ollama, LM Studio, llama.cpp, or any OpenAI-compatible local LLM.`;
+  return systemPrompt;
+}
+
+function addMessage(role,content,isSystem=false){
+  const wrap=document.createElement('div');
+  wrap.className=`msg ${isSystem?'system-msg':role}`;
+  const label=document.createElement('div');
+  label.className='msg-label';
+  label.textContent=isSystem?'SYSTEM':role==='user'?'YOU':'INTEL';
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+  bubble.innerHTML=content.replace(/\n/g,'<br>');
+  if(!isSystem)wrap.appendChild(label);
+  wrap.appendChild(bubble);
+  const msgs=document.getElementById('chat-messages');
+  msgs.appendChild(wrap);
+  msgs.scrollTop=msgs.scrollHeight;
+  return bubble;
+}
+
+function injectNodeToChat(node){
+  if(!chatOpen)toggleChat();
+  const ctx=`📡 Node: ${node.name}\nRegion: ${node.region.fullName}\nStability: ${(node.stability*100).toFixed(0)}%\nDescription: ${node.desc||'—'}${node.toolData?`\nType: ${node.toolData.type}\nCategory: ${node.toolData.category}\nUse count: ${node.toolData.use_count||0}`:''}`;
+  addMessage('','<span class="ctx-chip">📡 Context injected: '+node.name+'</span>',true);
+  chatHistory.push({role:'user',content:ctx});
+  callLLM(`Tell me about this node in my vault: ${node.name}`);
+}
+
+function injectToolToChat(tool){
+  if(!chatOpen)toggleChat();
+  addMessage('','<span class="ctx-chip">🔧 Tool selected: '+tool.name+'</span>',true);
+  chatHistory.push({role:'user',content:`Tool context: ${tool.name} — ${tool.description||''}. Category: ${tool.category}. Type: ${tool.type}. Used ${tool.use_count||0} times.`});
+}
+
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text||streaming)return;
+  input.value='';input.style.height='';
+  addMessage('user',text);
+  chatHistory.push({role:'user',content:text});
+  await callLLM();
+}
+
+async function callLLM(overrideMsg){
+  if(streaming)return;
+  streaming=true;
+  document.getElementById('chat-send').disabled=true;
+  setLLMStatus('thinking');
+
+  const endpoint=document.getElementById('llm-endpoint').value.trim().replace(/\/$/,'');
+  const model=document.getElementById('llm-model-input').value.trim()||'llama3.1:8b';
+  const messages=[{role:'system',content:buildSystemPrompt()},...chatHistory];
+  if(overrideMsg)messages.push({role:'user',content:overrideMsg});
+
+  const bubble=addMessage('assistant','<span class="cursor"></span>');
+  let fullText='';
+
+  try{
+    // Try Ollama streaming first
+    const isOllama=endpoint.includes('11434')||!endpoint.includes('/v1');
+    if(isOllama){
+      const res=await fetch(`${endpoint}/api/chat`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model,messages,stream:true})
+      });
+      if(!res.ok)throw new Error(`HTTP ${res.status}`);
+      const reader=res.body.getReader();const dec=new TextDecoder();
+      while(true){
+        const{done,value}=await reader.read();if(done)break;
+        const chunk=dec.decode(value);
+        for(const line of chunk.split('\n')){
+          if(!line.trim())continue;
+          try{
+            const j=JSON.parse(line);
+            if(j.message?.content){fullText+=j.message.content;bubble.innerHTML=fullText.replace(/\n/g,'<br>')+'<span class="cursor"></span>';}
+            if(j.done)break;
+          }catch{}
+        }
+        document.getElementById('chat-messages').scrollTop=document.getElementById('chat-messages').scrollHeight;
+      }
+    } else {
+      // OpenAI-compatible (LM Studio)
+      const res=await fetch(`${endpoint}/v1/chat/completions`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model,messages,stream:true})
+      });
+      if(!res.ok)throw new Error(`HTTP ${res.status}`);
+      const reader=res.body.getReader();const dec=new TextDecoder();
+      while(true){
+        const{done,value}=await reader.read();if(done)break;
+        const chunk=dec.decode(value);
+        for(const line of chunk.split('\n')){
+          if(!line.startsWith('data:'))continue;
+          const data=line.slice(5).trim();
+          if(data==='[DONE]')break;
+          try{
+            const j=JSON.parse(data);
+            const delta=j.choices?.[0]?.delta?.content||'';
+            if(delta){fullText+=delta;bubble.innerHTML=fullText.replace(/\n/g,'<br>')+'<span class="cursor"></span>';}
+          }catch{}
+        }
+        document.getElementById('chat-messages').scrollTop=document.getElementById('chat-messages').scrollHeight;
+      }
+    }
+    bubble.innerHTML=fullText.replace(/\n/g,'<br>');
+    chatHistory.push({role:'assistant',content:fullText});
+    setLLMStatus('connected');
+    // Activate related nodes
+    const words=fullText.toLowerCase().split(/\s+/);
+    nodes.forEach(n=>{if(words.some(w=>w.length>3&&n.name.toLowerCase().includes(w))){activate(n,0.4,1);}});
+  }catch(err){
+    bubble.innerHTML=`<span style="color:rgba(255,100,100,0.8)">⚠ ${err.message}</span><br><span style="color:rgba(140,180,255,0.5);font-size:8.5px">Check endpoint and model name. Ollama: http://localhost:11434 · LM Studio: http://localhost:1234</span>`;
+    setLLMStatus('error');
+  }
+
+  streaming=false;
+  document.getElementById('chat-send').disabled=false;
+  document.getElementById('chat-messages').scrollTop=document.getElementById('chat-messages').scrollHeight;
+}
+
+function setLLMStatus(state){
+  const el=document.getElementById('llm-status');
+  const labels={connected:'connected',error:'connection error',thinking:'thinking...',disconnected:'disconnected'};
+  el.className='';el.classList.add(state);
+  el.innerHTML=`<span class="dot"></span>${labels[state]||state}`;
+}
+
+async function fetchModels(){
+  const endpoint=document.getElementById('llm-endpoint').value.trim().replace(/\/$/,'');
+  const list=document.getElementById('models-list');
+  try{
+    const res=await fetch(`${endpoint}/api/tags`,{signal:AbortSignal.timeout(3000)});
+    if(!res.ok)throw new Error();
+    const data=await res.json();
+    const models=(data.models||[]).map(m=>m.name);
+    list.innerHTML='';
+    if(models.length===0){list.innerHTML='<div style="font-size:8px;color:rgba(140,180,255,0.3)">no models found</div>';return;}
+    models.forEach(m=>{
+      const btn=document.createElement('button');btn.className='model-btn';btn.textContent=m;
+      if(m===document.getElementById('llm-model-input').value)btn.classList.add('active');
+      btn.onclick=()=>{
+        document.getElementById('llm-model-input').value=m;
+        list.querySelectorAll('.model-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');setLLMStatus('connected');
+      };
+      list.appendChild(btn);
+    });
+    setLLMStatus('connected');
+  }catch{
+    list.innerHTML='<div style="font-size:8px;color:rgba(255,100,100,0.4)">cannot reach endpoint</div>';
+    // Try LM Studio
+    try{
+      const res2=await fetch(`${endpoint}/v1/models`,{signal:AbortSignal.timeout(2000)});
+      if(res2.ok){
+        const d=await res2.json();list.innerHTML='';
+        (d.data||[]).forEach(m=>{
+          const btn=document.createElement('button');btn.className='model-btn';btn.textContent=m.id;
+          btn.onclick=()=>{document.getElementById('llm-model-input').value=m.id;setLLMStatus('connected');};
+          list.appendChild(btn);
+        });setLLMStatus('connected');
+      }
+    }catch{}
+  }
+}
+
+function clearChat(){
+  chatHistory=[];
+  const msgs=document.getElementById('chat-messages');
+  msgs.innerHTML='<div class="msg system-msg"><div class="msg-bubble">CHAT CLEARED · VAULT CONTEXT PRESERVED</div></div>';
+}
+
+// Enter to send, Shift+Enter for newline
+document.getElementById('chat-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}
+});
+// Auto-resize textarea
+document.getElementById('chat-input').addEventListener('input',function(){
+  this.style.height='';this.style.height=Math.min(this.scrollHeight,80)+'px';
+});
+
+// ── RENDER LOOP ───────────────────────────────────────────────────────
+let prev=0,synT=0;
+
+function animate(ts){
+  requestAnimationFrame(animate);
+  const t=ts/1000,dt=Math.min(t-prev,0.05);prev=t;
+  synT+=dt;hudT+=dt;
+
+  coreGrp.rotation.y=t*0.09;coreGrp.rotation.x=Math.sin(t*0.06)*0.14;
+  coreInner.rotation.y=-t*0.18;coreInner.rotation.z=t*0.08;
+  innerMat.emissiveIntensity=2.0+Math.sin(t*1.1)*0.7+Math.sin(t*2.4)*0.3;
+  coreLight.intensity=5+Math.sin(t*0.8)*1.2;
+
+  nodes.forEach((n,i)=>{
+    if(n.archived||n.isNow)return;
+    if(!n.stellarMemory)n.stellarMemory={eternal:false,cosmicAge:0,stellarMass:n.mass||0.5,lightOutput:0.2,dormant:false};
+    const stellar=n.stellarMemory;stellar.cosmicAge+=dt;
+    const ft=t*0.22+n.pulseOffset;
+    n.grp.position.x=n.basePos.x+Math.sin(ft*0.6)*0.4*(stellar.eternal?0.2:1.0);
+    n.grp.position.y=n.basePos.y+Math.cos(ft*0.45)*0.4*(stellar.eternal?0.2:1.0);
+    n.grp.position.z=n.basePos.z+Math.sin(ft*0.35)*0.4*(stellar.eternal?0.2:1.0);
+    if(!n.hardened&&!stellar.eternal){n.stability=Math.min(1.0,n.stability+n.decayRate*0.1);stellar.stellarMass=Math.min(1.0,stellar.stellarMass+0.0001);}
+    if(n.stability>=0.99&&!stellar.eternal){stellar.eternal=true;stellar.lightOutput=1.0;n.hardened=true;n.decayRate=0;logEv(`⭐ ${n.name} eternal`,'rgba(255,255,100,0.9)');}
+    if(stellar.eternal){const sp=Math.sin(t*1.5+n.pulseOffset)*0.08+1.0;n.grp.scale.setScalar(n.scale*sp);stellar.lightOutput=0.8+Math.sin(t*2+n.pulseOffset)*0.2;n.mat.emissiveIntensity=stellar.lightOutput;n.grp.rotation.y+=0.002;n.grp.rotation.x+=0.001;}
+    n.activation=Math.max(0.01,n.activation-0.003);
+    const osc=Math.sin(t*0.85+n.pulseOffset)*0.08;
+    n.mat.opacity=0.12+n.stability*0.8+n.activation*0.18;
+    n.mat.emissiveIntensity=n.stability*1.3+n.activation*2.2+osc+(n.hardened?0.8:0);
+    n.wireMat.opacity=0.03+n.stability*0.14+n.activation*0.12;
+    n.grp.scale.setScalar(n.scale*(1+n.activation*0.2+osc));
+    n.grp.rotation.y=t*0.04*(i%2?1:-1);n.grp.rotation.x=t*0.025*(i%3?1:-1);
+    if(selectedNode===n)document.getElementById('ni-bar').style.width=(n.stability*100).toFixed(0)+'%';
+  });
+
+  if(synT>1.2){synT=0;synapses.forEach(syn=>{if(syn.pruned)return;syn.weight=Math.max(0,syn.weight-syn.decayRate);if(syn.weight<PRUNE_THRESH){syn.pruned=true;synGrp.remove(syn.line);if(syn.myelin)synGrp.remove(syn.myelin);return;}const pts=[syn.a.grp.position.clone(),syn.b.grp.position.clone()];syn.geo.setFromPoints(pts);syn.mat.opacity=syn.weight*0.35;if(syn.myMat)syn.myMat.opacity=(syn.weight-0.5)*0.15;});}
+
+  const dp=[];pulses.forEach(p=>{p.progress+=p.speed*dt;p.mesh.position.lerpVectors(p.start,p.end,Math.min(1,p.progress));p.mat.opacity=0.9*(1-p.progress*0.65);p.mesh.scale.setScalar(Math.max(0.01,1-p.progress*0.5));if(p.progress>=1){p.to.activation=Math.min(1,p.to.activation+p.syn.weight*0.28);pulseGrp.remove(p.mesh);dp.push(p);}});dp.forEach(p=>pulses.splice(pulses.indexOf(p),1));
+  const dd=[];dopamine.forEach(d=>{d.age+=dt;d.m.position.addScaledVector(d.v,dt);d.v.y+=dt*0.6;d.mat.opacity=0.9*(1-d.age/d.max);d.m.scale.setScalar(Math.max(0.01,1-d.age/d.max));if(d.age>=d.max){pulseGrp.remove(d.m);dd.push(d);}});dd.forEach(d=>dopamine.splice(dopamine.indexOf(d),1));
+  const ds=[];scars.forEach(s=>{s.age+=dt;const l=1-s.age/s.maxAge;s.mat.opacity=Math.max(0,l*0.5);s.rMat.opacity=Math.max(0,l*0.2);s.ring.rotation.y+=0.005;if(s.age>=s.maxAge){scarGrp.remove(s.m);scarGrp.remove(s.ring);ds.push(s);}});ds.forEach(s=>scars.splice(scars.indexOf(s),1));
+
+  const rOsc=0.018+Math.sin(t*0.4)*0.006;
+  Object.values(REGIONS).forEach(R=>{if(R._haloMat)R._haloMat.opacity=rOsc;if(R._ringMat)R._ringMat.opacity=0.08+Math.sin(t*0.5)*0.03;if(R._ring)R._ring.rotation.z+=0.0015;});
+
+  if(hudT>0.8){updateHUD();hudT=0;}
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────
+loadBrainStatus().then(loadRegistryTools);
+setInterval(loadRegistryTools,60000);
+setInterval(refreshBrainStatus,30000);
+updateHUD();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

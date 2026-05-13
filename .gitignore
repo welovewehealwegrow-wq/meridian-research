@@ -1,0 +1,5 @@
+mcp-hub/node_modules/
+mcp-hub/dist/
+mcp-hub/data/
+mcp-hub/*.db
+mcp-hub/*.log

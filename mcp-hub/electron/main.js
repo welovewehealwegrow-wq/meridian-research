@@ -5,6 +5,12 @@ if (process.argv.includes("--mcp")) {
     return;
 }
 
+if (process.argv.includes("--exec")) {
+    const script = process.argv[process.argv.indexOf("--exec") + 1];
+    if (script) { require(require("path").resolve(script)); }
+    return;
+}
+
 const fs = require("fs");
 const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 

@@ -5,9 +5,12 @@
     "author": "MCP-HUB",
     "main": "electron/main.js",
     "scripts": {
-        "start": "electron .",
-        "start:mcp": "electron . --mcp",
-        "mcp": "node electron/mcp-server.js",
+        "start": "npm run rebuild:electron && electron .",
+        "start:mcp": "npm run rebuild:electron && electron . --mcp",
+        "mcp": "npm run rebuild:node && node electron/mcp-server.js",
+        "rebuild:node": "nvm use 22 >/dev/null 2>&1 && npm rebuild better-sqlite3 && node -e \"const fs=require('fs'); const src='node_modules/better-sqlite3/build/Release/better_sqlite3.node'; const dst='node_modules/better-sqlite3/build-node/Release/better_sqlite3.node'; fs.mkdirSync('node_modules/better-sqlite3/build-node/Release',{recursive:true}); fs.copyFileSync(src,dst);\"",
+        "rebuild:electron": "npx @electron/rebuild -f --force-abi 121",
+        "rebuild:all": "npm run rebuild:electron && npm run rebuild:node",
         "pack": "electron-builder",
         "pack:linux": "electron-builder --linux",
         "pack:win": "electron-builder --win",
@@ -58,10 +61,13 @@
     "dependencies": {
         "@modelcontextprotocol/sdk": "^1.0.0",
         "better-sqlite3": "^12.10.0",
+        "telegraf": "^4.16.3",
         "zod": "^3.22.0"
     },
     "devDependencies": {
+        "@electron/rebuild": "^4.0.4",
         "electron": "^29.0.0",
-        "electron-builder": "^24.0.0"
+        "electron-builder": "^24.0.0",
+        "electron-rebuild": "^3.2.9"
     }
 }

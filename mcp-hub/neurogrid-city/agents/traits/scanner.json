@@ -1,0 +1,7 @@
+{
+  "name": "scanner",
+  "animation": "scan",
+  "speed": 0.1,
+  "idleChance": 0.6,
+  "description": "Pauses frequently to scan surroundings with a pulsing visor light."
+}

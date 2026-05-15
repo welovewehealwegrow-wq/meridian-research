@@ -1,0 +1,9 @@
+{
+  "name": "neural-priest",
+  "color": "#ff00ff",
+  "category": "general",
+  "behavior": "observe",
+  "tool": "capture_memory",
+  "description": "Ancient AI tending the neural core. Meditates near the central plaza.",
+  "glowIntensity": 0.8
+}

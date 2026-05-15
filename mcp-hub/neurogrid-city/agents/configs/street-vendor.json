@@ -1,0 +1,9 @@
+{
+  "name": "street-vendor",
+  "color": "#ff6600",
+  "category": "general",
+  "behavior": "idle",
+  "tool": "execute_tool",
+  "description": "Sells neural upgrades from a chrome kiosk in the market district.",
+  "glowIntensity": 0.5
+}

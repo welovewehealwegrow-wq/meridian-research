@@ -1,0 +1,9 @@
+{
+  "name": "synth-monk",
+  "color": "#39ff14",
+  "category": "general",
+  "behavior": "wander",
+  "tool": "get_catalogue",
+  "description": "A wandering data ascetic. Chants tool names in the market district.",
+  "glowIntensity": 0.6
+}

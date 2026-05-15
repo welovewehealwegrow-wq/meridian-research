@@ -1,0 +1,14 @@
+{
+  "name": "neural-scan",
+  "type": "mcp",
+  "description": "Scan the neural activity of the city core. Returns current pulse amplitude.",
+  "params": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "string",
+        "description": "District or entity to scan"
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERIDIAN // NEUROGRID CITY</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="hud">
+  <div class="hud-left">
+    <div class="hud-line"><span class="label">SYSTEM</span><span class="value" id="sys-status">NEURAL BOOT</span></div>
+    <div class="hud-line"><span class="label">CORE</span><span class="value" id="core-activity">0%</span></div>
+    <div class="hud-line"><span class="label">POP</span><span class="value" id="pop-count">42</span></div>
+  </div>
+  <div class="hud-center"></div>
+  <div class="hud-right">
+    <div class="hud-line"><span class="label">TIME</span><span class="value" id="local-time">--:--</span></div>
+    <div class="hud-line"><span class="label">WEATHER</span><span class="value" id="weather-state">--</span></div>
+    <div class="hud-line"><span class="label">DISTRICT</span><span class="value">NEUROGRID</span></div>
+  </div>
+</div>
+
+<div id="boot-screen">
+  <div class="boot-content">
+    <div class="boot-symbol">&#9673;</div>
+    <div class="boot-text">MERIDIAN NEURAL LINK ESTABLISHING</div>
+    <div class="boot-bar"><div class="boot-fill"></div></div>
+    <div class="boot-sub">CITY POWER-ON SEQUENCE INITIATED</div>
+  </div>
+</div>
+
+<div id="info-tooltip"></div>
+
+<div id="party-btn" onclick="window.open('/party.html','_blank')">🎉 PARTY</div>
+
+<script>
+function switchView(view) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.nav-tab[data-view="${view}"]`)?.classList.add('active');
+  const frame = document.getElementById('vault-frame');
+  const canvas = document.querySelector('canvas');
+  if (view === 'vault') {
+    frame.style.display = 'block';
+    if (canvas) canvas.style.display = 'none';
+    frame.src = '/vault.html';
+  } else {
+    frame.style.display = 'none';
+    if (canvas) canvas.style.display = 'block';
+  }
+}
+</script>
+
+<div id="audio-btn" onclick="if(!audioActive){initAudio('generate')}" style="position:fixed;bottom:90px;left:18px;z-index:30;padding:8px 16px;border-radius:20px;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;cursor:pointer;background:rgba(0,0,0,0.6);border:1px solid rgba(0,245,255,0.2);color:rgba(0,245,255,0.5);backdrop-filter:blur(8px);transition:all 0.2s;pointer-events:all">🎵 BASS OFF</div>
+
+<div id="nav-tabs">
+  <div class="nav-tab active" data-view="city" onclick="switchView('city')">🏙️ CITY</div>
+  <div class="nav-tab" data-view="vault" onclick="switchView('vault')">🧠 VAULT</div>
+</div>
+
+<iframe id="vault-frame" src="/vault.html" style="display:none;position:fixed;inset:0;width:100%;height:100%;border:none;z-index:50;background:#020304"></iframe>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

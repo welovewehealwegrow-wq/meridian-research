@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Roama Roma Blends — Smoothies & Bowls</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#faf5f0;color:#2a1f1a;font-family:'Instrument Sans',sans-serif;overflow-x:hidden}
+
+/* ── ANIMATED SVG BG ── */
+.bg-art{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-art svg{position:absolute;width:100%;height:100%}
+
+.float-group{position:absolute;animation:float 20s ease-in-out infinite}
+.float-group:nth-child(2){animation-delay:-7s;animation-duration:25s}
+.float-group:nth-child(3){animation-delay:-14s;animation-duration:18s}
+
+@keyframes float{
+  0%,100%{transform:translateY(0px) rotate(0deg)}
+  33%{transform:translateY(-30px) rotate(5deg)}
+  66%{transform:translateY(15px) rotate(-3deg)}
+}
+
+.floating-fruit{position:absolute;opacity:0.04;font-size:clamp(40px,10vw,100px)}
+.floating-fruit:nth-child(1){top:15%;left:5%;animation:float 22s ease-in-out infinite}
+.floating-fruit:nth-child(2){top:60%;right:8%;animation:float 28s ease-in-out infinite;animation-delay:-8s}
+.floating-fruit:nth-child(3){top:30%;right:15%;animation:float 18s ease-in-out infinite;animation-delay:-14s}
+.floating-fruit:nth-child(4){bottom:20%;left:10%;animation:float 24s ease-in-out infinite;animation-delay:-5s}
+
+/* ─── WAVE DIVIDER ─── */
+.wave{position:relative;z-index:1;margin-top:-2px}
+.wave svg{display:block;width:100%;height:auto}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;background:rgba(250,245,240,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,0.04)}
+.logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;letter-spacing:-0.5px;color:#2a1f1a;cursor:pointer}
+.logo span{color:#e67e5a}
+.nav-links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.nav-links a{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#6b4f3a;text-decoration:none;transition:color 0.2s;cursor:pointer}
+.nav-links a:hover{color:#e67e5a}
+.nav-instagram{padding:5px 12px;border-radius:50px;background:#e67e5a;color:#fff!important;font-size:8px!important}
+
+/* ─── HERO ─── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:80px 24px 40px;position:relative;overflow:hidden;z-index:1}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 30% 20%,rgba(230,126,90,0.08) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(255,169,77,0.06) 0%,transparent 60%);z-index:-1}
+.tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#cc8b6b;margin-bottom:12px;opacity:0;animation:fadeUp 0.8s 0.2s forwards}
+.title{font-family:'Syne',sans-serif;font-size:clamp(48px,12vw,96px);font-weight:800;letter-spacing:-3px;line-height:0.95;color:#2a1f1a;margin-bottom:16px;opacity:0;animation:fadeUp 0.8s 0.4s forwards}
+.title em{color:#e67e5a;font-style:normal;display:inline-block;animation:pulseText 3s ease-in-out infinite}
+@keyframes pulseText{0%,100%{opacity:1}50%{opacity:0.7}}
+.sub{font-size:16px;color:#6b4f3a;max-width:480px;line-height:1.6;margin-bottom:28px;opacity:0;animation:fadeUp 0.8s 0.6s forwards}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap;opacity:0;animation:fadeUp 0.8s 0.8s forwards}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+.btn-p{padding:14px 28px;border-radius:50px;background:#e67e5a;border:none;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:-0.3px;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn-p:hover{background:#d46a48;transform:translateY(-2px);box-shadow:0 8px 24px rgba(230,126,90,0.3)}
+.btn-g{padding:14px 28px;border-radius:50px;background:transparent;border:1px solid #d4b8a8;color:#6b4f3a;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:-0.3px;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn-g:hover{border-color:#e67e5a;color:#e67e5a;transform:translateY(-2px)}
+
+/* ─── SVG ANIMATIONS ─── */
+.anim-blob{position:absolute;z-index:0;pointer-events:none}
+.anim-blob svg{width:clamp(200px,40vw,500px);height:auto;animation:blobFloat 20s ease-in-out infinite}
+.anim-blob:nth-child(2) svg{animation-delay:-10s;width:clamp(150px,30vw,400px)}
+@keyframes blobFloat{
+  0%,100%{transform:translate(0,0) scale(1) rotate(0deg)}
+  25%{transform:translate(30px,-20px) scale(1.05) rotate(5deg)}
+  50%{transform:translate(-10px,10px) scale(0.95) rotate(-3deg)}
+  75%{transform:translate(20px,30px) scale(1.02) rotate(4deg)}
+}
+
+/* ─── SECTION ─── */
+section{position:relative;z-index:1;padding:80px 24px;max-width:1000px;margin:0 auto}
+.s-title{font-family:'Syne',sans-serif;font-size:clamp(28px,5vw,38px);font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.s-sub{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#cc8b6b;margin-bottom:4px}
+.s-desc{font-size:14px;color:#6b4f3a;line-height:1.6;max-width:600px;margin-bottom:32px}
+
+/* ─── FLAVOURS ─── */
+.flavours{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.flavour-card{background:#fff;border-radius:20px;padding:28px;border:1px solid rgba(0,0,0,0.04);transition:all 0.4s cubic-bezier(0.16,1,0.3,1);cursor:pointer;position:relative;overflow:hidden}
+.flavour-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--c1,#e67e5a),var(--c2,#ffa94d));opacity:0;transition:opacity 0.4s}
+.flavour-card:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,0.08)}
+.flavour-card:hover::before{opacity:1}
+.f-emoji{font-size:40px;margin-bottom:10px;display:block;transition:transform 0.4s}
+.flavour-card:hover .f-emoji{transform:scale(1.2) rotate(-10deg)}
+.f-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:4px}
+.f-desc{font-size:12px;color:#6b4f3a;line-height:1.6}
+.f-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.f-tag{padding:3px 10px;border-radius:50px;font-family:'DM Mono',monospace;font-size:7px;letter-spacing:1px;text-transform:uppercase;background:rgba(230,126,90,0.08);color:#e67e5a}
+
+/* ─── INSTAGRAM FEED ─── */
+.ig-feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ig-post{aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:linear-gradient(135deg,#fae8dd,#f0ddd0);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
+.ig-post:hover{transform:scale(1.03);box-shadow:0 8px 30px rgba(0,0,0,0.1)}
+.ig-post-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,5vw,64px);transition:transform 0.4s}
+.ig-post:hover .ig-post-inner{transform:scale(1.1)}
+.ig-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.4),transparent 50%);opacity:0;transition:opacity 0.3s;display:flex;align-items:flex-end;padding:14px}
+.ig-post:hover .ig-overlay{opacity:1}
+.ig-overlay span{color:#fff;font-size:11px;font-weight:500}
+.ig-cta{text-align:center;margin-top:24px}
+.ig-cta a{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:50px;background:linear-gradient(135deg,#e67e5a,#ffa94d);color:#fff;text-decoration:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;transition:all 0.3s}
+.ig-cta a:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(230,126,90,0.3)}
+
+/* ─── ABOUT ─── */
+.about-wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.about-text{font-size:14px;color:#6b4f3a;line-height:1.9}
+.about-text p{margin-bottom:16px}
+.about-visual{background:linear-gradient(135deg,#fae8dd,#f0ddd0);border-radius:24px;padding:50px 40px;text-align:center;position:relative;overflow:hidden}
+.about-visual::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(230,126,90,0.08);top:-40px;right:-40px;animation:float 15s ease-in-out infinite}
+
+.ingredient-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.ingredient{width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,0.04);animation:float 6s ease-in-out infinite}
+.ingredient:nth-child(2){animation-delay:-1s}
+.ingredient:nth-child(3){animation-delay:-2s}
+.ingredient:nth-child(4){animation-delay:-3s}
+.ingredient:nth-child(5){animation-delay:-4s}
+
+/* ─── FOOTER ─── */
+footer{position:relative;z-index:1;text-align:center;padding:60px 24px 40px;border-top:1px solid rgba(0,0,0,0.04);color:#6b4f3a;font-size:11px;font-family:'DM Mono',monospace;letter-spacing:1px}
+footer .logo{margin-bottom:6px;display:inline-block}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal{opacity:0;transform:translateY(30px);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:none}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .title{font-size:clamp(36px,10vw,60px)}
+  .about-wrap{grid-template-columns:1fr}
+  .nav-links a:not(.nav-instagram){display:none}
+  .flavours{grid-template-columns:1fr}
+  .ig-feed{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- Floating fruit background -->
+<div class="bg-art">
+  <div class="floating-fruit">🥭</div>
+  <div class="floating-fruit">🫐</div>
+  <div class="floating-fruit">🍑</div>
+  <div class="floating-fruit">🥥</div>
+</div>
+
+<!-- SVG Blob Animations -->
+<div class="anim-blob" style="top:10%;right:5%">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#e67e5a" fill-opacity="0.03" d="M44.3,-65.8C57.1,-58.4,67.3,-46.1,73.2,-32.1C79.1,-18.1,80.7,-2.5,76.2,11.2C71.7,24.9,61.1,36.6,48.7,47.7C36.3,58.8,22,69.2,6.2,73.8C-9.6,78.4,-26.9,77.2,-40.7,68.6C-54.6,60,-65,44,-70.4,26.8C-75.8,9.6,-76.2,-8.9,-69.2,-24.3C-62.3,-39.7,-48,-52,-33.5,-59.4C-19.1,-66.7,-4.6,-69.1,8.8,-65.3C22.1,-61.5,31.5,-73.2,44.3,-65.8Z" transform="translate(100 100)" />
+  </svg>
+</div>
+<div class="anim-blob" style="bottom:15%;left:3%">
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#ffa94d" fill-opacity="0.03" d="M39.9,-57.3C52.9,-50.5,65.2,-40.4,71.2,-27.5C77.2,-14.6,76.8,1.1,70.5,14.7C64.1,28.3,51.9,39.7,38.1,50C24.4,60.3,9.1,69.4,-5.2,72.1C-19.5,74.8,-33.7,71.1,-45.9,61.2C-58,51.4,-68.1,35.4,-71.7,18.1C-75.4,0.8,-72.6,-17.8,-64.2,-33.1C-55.8,-48.4,-41.9,-60.3,-26.9,-65.5C-11.9,-70.7,4.2,-69.2,20.3,-63.1C36.4,-57,52.7,-64.2,39.9,-57.3Z" transform="translate(100 100)" />
+  </svg>
+</div>
+
+<nav>
+  <div class="logo">roama <span>roma</span></div>
+  <div class="nav-links">
+    <a onclick="document.getElementById('flavours').scrollIntoView({behavior:'smooth'})">Blends</a>
+    <a onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">Gallery</a>
+    <a onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">About</a>
+    <a href="https://www.instagram.com/roamaromablends/" target="_blank" class="nav-instagram">📷 Instagram</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="tag">Made with love · Natural ingredients</div>
+  <div class="title">roama<br><em>roma</em><br>blends</div>
+  <div class="sub">Fresh, nutritious smoothie bowls and blends made from real ingredients. Every bowl is a moment of self-care.</div>
+  <div class="hero-ctas">
+    <a href="https://www.instagram.com/roamaromablends/" target="_blank" class="btn-p">📷 Follow on Instagram</a>
+    <button class="btn-g" onclick="document.getElementById('flavours').scrollIntoView({behavior:'smooth'})">See our blends ↓</button>
+  </div>
+</div>
+
+<!-- Wave Divider -->
+<div class="wave">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style="height:60px;width:100%">
+    <path d="M0,30 C360,60 720,0 1080,30 C1260,45 1350,30 1440,30 L1440,60 L0,60 Z" fill="#faf5f0"/>
+  </svg>
+</div>
+
+<section id="flavours">
+  <div class="reveal">
+    <div class="s-sub">The Menu</div>
+    <div class="s-title">Our Signature Blends</div>
+    <div class="s-desc">Every blend is crafted with fresh, natural ingredients. No artificial sugars, just pure goodness in every sip.</div>
+  </div>
+  <div class="flavours">
+    <div class="flavour-card reveal" style="--c1:#ff6b6b;--c2:#ffa94d"><span class="f-emoji">🥭</span><div class="f-name">Tropical Sunrise</div><div class="f-desc">Mango, pineapple, banana, coconut milk — a vacation in a bowl.</div><div class="f-tags"><span class="f-tag">Vegan</span><span class="f-tag">Gluten-free</span></div></div>
+    <div class="flavour-card reveal" style="--c1:#7c3aed;--c2:#a78bfa"><span class="f-emoji">🫐</span><div class="f-name">Berry Bliss</div><div class="f-desc">Blueberries, strawberries, banana, almond milk — antioxidant rich.</div><div class="f-tags"><span class="f-tag">Vegan</span><span class="f-tag">Antioxidants</span></div></div>
+    <div class="flavour-card reveal" style="--c1:#22c55e;--c2:#86efac"><span class="f-emoji">🥑</span><div class="f-name">Green Goddess</div><div class="f-desc">Spinach, avocado, banana, pineapple, ginger — fuel for your day.</div><div class="f-tags"><span class="f-tag">Vegan</span><span class="f-tag">Protein</span></div></div>
+    <div class="flavour-card reveal" style="--c1:#92400e;--c2:#d97706"><span class="f-emoji">🍫</span><div class="f-name">Cacao Love</div><div class="f-desc">Banana, cacao, almond butter, dates — dessert that fuels you.</div><div class="f-tags"><span class="f-tag">Indulgent</span><span class="f-tag">Plant-based</span></div></div>
+    <div class="flavour-card reveal" style="--c1:#fb923c;--c2:#fde68a"><span class="f-emoji">🍑</span><div class="f-name">Peach Perfection</div><div class="f-desc">Peach, raspberry, banana, oat milk — sweet and creamy.</div><div class="f-tags"><span class="f-tag">Vegan</span><span class="f-tag">Creamy</span></div></div>
+    <div class="flavour-card reveal" style="--c1:#7c3aed;--c2:#c4b5fd"><span class="f-emoji">🌴</span><div class="f-name">Acai Dream</div><div class="f-desc">Acai, banana, berries, granola — the classic superfood bowl.</div><div class="f-tags"><span class="f-tag">Superfood</span><span class="f-tag">Classic</span></div></div>
+  </div>
+</section>
+
+<section id="gallery" style="background:linear-gradient(180deg,#faf5f0,#fff)">
+
+  <!-- Wave before gallery -->
+  <div class="wave" style="margin-top:-80px;margin-bottom:20px">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style="height:40px;width:100%;transform:rotate(180deg)">
+      <path d="M0,30 C360,60 720,0 1080,30 C1260,45 1350,30 1440,30 L1440,60 L0,60 Z" fill="#fff"/>
+    </svg>
+  </div>
+
+  <div class="reveal">
+    <div class="s-sub">From our kitchen</div>
+    <div class="s-title">Instagram Feed</div>
+    <div class="s-desc">Follow <strong>@roamaromablends</strong> for daily blends, behind-the-scenes content, and inspiration.</div>
+  </div>
+
+  <div class="ig-feed">
+    <div class="ig-post reveal" onclick="window.open('https://www.instagram.com/p/placeholder','_blank')">
+      <div class="ig-post-inner">🥭</div>
+      <div class="ig-overlay"><span>Sunrise Bowl 🌅</span></div>
+    </div>
+    <div class="ig-post reveal" onclick="window.open('https://www.instagram.com/p/placeholder','_blank')">
+      <div class="ig-post-inner">🫐</div>
+      <div class="ig-overlay"><span>Berry goodness</span></div>
+    </div>
+    <div class="ig-post reveal" onclick="window.open('https://www.instagram.com/p/placeholder','_blank')">
+      <div class="ig-post-inner">🥑</div>
+      <div class="ig-overlay"><span>Green fuel 🌿</span></div>
+    </div>
+    <div class="ig-post reveal" onclick="window.open('https://www.instagram.com/p/placeholder','_blank')">
+      <div class="ig-post-inner">🍫</div>
+      <div class="ig-overlay"><span>Cacao love ❤️</span></div>
+    </div>
+    <div class="ig-post reveal" onclick="window.open('https://www.instagram.com/p/placeholder','_blank')">
+      <div class="ig-post-inner">🍑</div>
+      <div class="ig-overlay"><span>Peach season 🍑</span></div>
+    </div>
+    <div class="ig-post reveal" onclick="window.open('https://www.instagram.com/p/placeholder','_blank')">
+      <div class="ig-post-inner">🌴</div>
+      <div class="ig-overlay"><span>Acai dream ✨</span></div>
+    </div>
+  </div>
+
+  <div class="ig-cta reveal">
+    <a href="https://www.instagram.com/roamaromablends/" target="_blank">📷 Follow @roamaromablends on Instagram</a>
+  </div>
+</section>
+
+<section id="about">
+  <div class="reveal">
+    <div class="s-sub">The Story</div>
+    <div class="s-title">About Roama Roma</div>
+  </div>
+  <div class="about-wrap">
+    <div class="about-text reveal">
+      <p>Roama Roma Blends was born from a simple belief: <strong>what you put in your body matters</strong>. Every blend is made with real, whole ingredients — no shortcuts, no artificial anything, just pure, honest nutrition.</p>
+      <p>We believe in the power of natural food to nourish, energise, and heal. Whether you need a quick breakfast, a post-workout refuel, or just a moment of sweetness in your day — there's a blend for that.</p>
+      <p>Follow us on Instagram for daily inspiration, new blends, and a behind-the-scenes look at how we create.</p>
+    </div>
+    <div class="about-visual reveal">
+      <div style="font-size:64px;margin-bottom:12px">🥤</div>
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:6px">Real ingredients.<br>Real flavour.</div>
+      <div style="font-size:12px;color:#6b4f3a;line-height:1.6">No artificial sugars · No preservatives<br>100% plant-based options</div>
+      <div class="ingredient-row">
+        <div class="ingredient">🥭</div>
+        <div class="ingredient">🫐</div>
+        <div class="ingredient">🥑</div>
+        <div class="ingredient">🍌</div>
+        <div class="ingredient">🥥</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Wave footer divider -->
+<div class="wave" style="margin-bottom:-2px">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style="height:40px;width:100%">
+    <path d="M0,30 C360,60 720,0 1080,30 C1260,45 1350,30 1440,30 L1440,60 L0,60 Z" fill="#faf5f0"/>
+  </svg>
+</div>
+
+<footer>
+  <div class="logo" style="font-size:20px;margin-bottom:10px">roama <span>roma</span> blends</div>
+  <div style="max-width:400px;margin:0 auto 16px;font-size:12px;letter-spacing:0;font-family:'Instrument Sans',sans-serif;color:#aaa">Made with love, from our kitchen to yours.</div>
+  <div style="display:flex;justify-content:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+    <a href="https://www.instagram.com/roamaromablends/" target="_blank" style="text-decoration:none;color:#e67e5a;font-size:13px">📷 Instagram</a>
+  </div>
+  <div style="font-size:9px;letter-spacing:1px;color:#ccc">© 2026 Roama Roma Blends</div>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Floating fruit parallax on mouse move
+document.addEventListener('mousemove', (e) => {
+  const fruits = document.querySelectorAll('.floating-fruit');
+  const x = (e.clientX / window.innerWidth - 0.5) * 2;
+  const y = (e.clientY / window.innerHeight - 0.5) * 2;
+  fruits.forEach((fruit, i) => {
+    const speed = 10 + i * 5;
+    fruit.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+  });
+});
+</script>
+</body>
+</html>

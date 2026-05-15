@@ -1,0 +1,7 @@
+{
+  "name": "wanderer",
+  "animation": "walk",
+  "speed": 0.4,
+  "idleChance": 0.2,
+  "description": "Moves constantly through the city streets with purpose."
+}

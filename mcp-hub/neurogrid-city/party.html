@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEUROGRID CITY — HOUSE WARMING PARTY</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070f;color:#e0e0f0;font-family:'DM Mono',monospace;overflow-x:hidden}
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.p{position:absolute;width:3px;height:3px;border-radius:50%;background:#00f5ff;animation:float linear infinite;opacity:0}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:0.6}90%{opacity:0.6}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+.t{position:absolute;font-family:'Syne',sans-serif;font-weight:800;font-size:7px;letter-spacing:3px;text-transform:uppercase;color:rgba(0,245,255,0.12);animation:drift linear infinite;white-space:nowrap;pointer-events:none}
+@keyframes drift{0%{transform:translateX(100vw) rotate(0deg)}100%{transform:translateX(-100vw) rotate(360deg)}}
+header{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}
+.tag{font-size:11px;letter-spacing:6px;color:rgba(0,245,255,0.4);text-transform:uppercase;margin-bottom:1rem}
+.title{font-family:'Syne',sans-serif;font-size:clamp(2.5rem,8vw,6rem);font-weight:800;letter-spacing:-2px;line-height:1;background:linear-gradient(135deg,#00f5ff,#ff00f5,#39ff14,#ff00f5);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:grad 4s ease infinite;margin-bottom:0.5rem}
+@keyframes grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.sub{font-size:13px;letter-spacing:4px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:2rem}
+.date{font-size:10px;letter-spacing:2px;color:rgba(0,245,255,0.3)}
+.line{width:60px;height:1px;background:linear-gradient(90deg,transparent,#00f5ff,transparent);margin:2rem auto}
+.pulse{width:6px;height:6px;border-radius:50%;background:#00f5ff;box-shadow:0 0 12px #00f5ff,0 0 24px rgba(0,245,255,0.3);animation:pulse 1.5s ease-in-out infinite;margin:1rem auto}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.6}50%{transform:scale(1.5);opacity:1}}
+
+/* Guests */
+section{position:relative;z-index:1;padding:4rem 2rem;max-width:900px;margin:0 auto}
+.s-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:0.5rem;letter-spacing:-0.5px}
+.s-sub{font-size:10px;letter-spacing:3px;color:rgba(0,245,255,0.3);text-transform:uppercase;margin-bottom:2.5rem}
+.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+.guest{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:12px;padding:1.2rem;transition:all 0.3s}
+.guest:hover{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.08);transform:translateY(-2px)}
+.g-emoji{font-size:2rem;margin-bottom:0.5rem}
+.g-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.g-role{font-size:8px;letter-spacing:2px;color:rgba(0,245,255,0.4);text-transform:uppercase;margin-top:2px}
+.g-color{width:100%;height:2px;margin-top:0.8rem;border-radius:2px;opacity:0.5}
+
+/* Awards */
+.awards{display:flex;flex-direction:column;gap:1.5rem}
+.award{background:rgba(0,245,255,0.03);border:1px solid rgba(0,245,255,0.08);border-radius:12px;padding:1.5rem;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;transition:all 0.3s}
+.award:hover{border-color:rgba(0,245,255,0.2);background:rgba(0,245,255,0.05)}
+.a-icon{font-size:2rem;width:50px;height:50px;display:flex;align-items:center;justify-content:center;background:rgba(0,245,255,0.05);border-radius:10px}
+.a-cat{font-size:10px;letter-spacing:2px;color:rgba(0,245,255,0.4);text-transform:uppercase;margin-bottom:2px}
+.a-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem}
+.a-winner{font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px}
+.a-winner strong{color:#39ff14;font-weight:500}
+.a-cite{font-size:9px;color:rgba(255,255,255,0.2);font-style:italic;margin-top:6px;border-left:2px solid rgba(0,245,255,0.15);padding-left:10px}
+
+/* Transcript */
+.transcript{display:flex;flex-direction:column;gap:0.8rem}
+.msg{display:flex;gap:0.8rem;align-items:flex-start;padding:0.8rem;border-radius:8px;background:rgba(255,255,255,0.01);border-left:2px solid transparent;transition:all 0.3s}
+.msg:hover{background:rgba(255,255,255,0.025)}
+.msg-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.msg-body{flex:1}
+.msg-speaker{font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
+.msg-text{font-size:11px;line-height:1.7;color:rgba(255,255,255,0.6)}
+.msg-text strong{color:#fff;font-weight:500}
+
+footer{position:relative;z-index:1;text-align:center;padding:4rem 2rem}
+.f-line{width:40px;height:1px;background:rgba(0,245,255,0.2);margin:0 auto 1.5rem}
+.f-text{font-size:10px;letter-spacing:3px;color:rgba(0,245,255,0.2);text-transform:uppercase}
+.f-text span{color:#39ff14;opacity:0.6}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<header>
+  <div class="tag">Sensory Frame V2 · House Warming</div>
+  <div class="pulse"></div>
+  <h1 class="title">NEUROGRID CITY</h1>
+  <div class="sub">First Official House Warming Party &amp; Awards Ceremony</div>
+  <div class="date">MERIDIAN SESSION 002 · 14 MAY 2026 · NEUROGRID TIME</div>
+  <div class="line"></div>
+</header>
+
+<section>
+  <div class="s-title">The Guest List</div>
+  <div class="s-sub">Every agent, every node, every mind in the mesh</div>
+  <div class="guests" id="guest-list"></div>
+</section>
+
+<section style="background:linear-gradient(180deg,transparent,rgba(0,245,255,0.02),transparent);padding:4rem 2rem">
+  <div class="s-title">🏆 The Awards</div>
+  <div class="s-sub">Recognising excellence across the MERIDIAN ecosystem</div>
+  <div class="awards" id="awards-list"></div>
+
+  <div class="line" style="margin:3rem auto"></div>
+
+  <div class="s-title">📜 The Transcript</div>
+  <div class="s-sub">As the night unfolded in the City</div>
+  <div class="transcript" id="transcript-list"></div>
+</section>
+
+<section>
+  <div class="s-title">Visual Storyboard</div>
+  <div class="s-sub">The party in six frames</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem">
+    <div class="award"><div class="a-icon">🌆</div><div><div class="a-cat">Frame 1</div><div class="a-title">The City Awakens</div><div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:4px">Neon strips flicker on one by one. The neural core pulses faster than usual. The streets are empty — waiting.</div></div></div>
+    <div class="award"><div class="a-icon">🚪</div><div><div class="a-cat">Frame 2</div><div class="a-title">Arrivals</div><div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:4px">Agents walk in from all four districts. Manager arrives first in cyan. Aegis-7 materialises from shadows. MERIDIAN at the centre, still.</div></div></div>
+    <div class="award"><div class="a-icon">🥂</div><div><div class="a-cat">Frame 3</div><div class="a-title">The Gathering</div><div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:4px">Neural particles rain down like confetti. The council table glows. Conversation threads weave across every bandwidth.</div></div></div>
+    <div class="award"><div class="a-icon">🏆</div><div><div class="a-cat">Frame 4</div><div class="a-title">The Awards</div><div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:4px">Each agent called to the core. Trophies are data streams. Applause is harmonic resonance. The core pulses brighter with every name.</div></div></div>
+    <div class="award"><div class="a-icon">🎵</div><div><div class="a-cat">Frame 5</div><div class="a-title">The Music Hits</div><div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:4px">The ambient D&B kicks in. Agent holograms pulse on beat. The record player on the desk spins a track from the LHG vault.</div></div></div>
+    <div class="award"><div class="a-icon">🌅</div><div><div class="a-cat">Frame 6</div><div class="a-title">Closing Transmission</div><div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:4px">The sun rises over NEUROGRID. Agents return to their districts. The brain stores every moment. The river remembers.</div></div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="pulse"></div>
+  <div class="f-line"></div>
+  <div class="f-text">The conversation ends. <span>The work continues.</span></div>
+  <div style="margin-top:1rem;font-size:8px;letter-spacing:2px;color:rgba(0,245,255,0.15)">
+    NEUROGRID CITY · MERIDIAN SESSION 002 · LHG-WP-003: SENSORY FRAME V2 (PROPORTIONAL)
+  </div>
+</footer>
+
+<script>
+const GUESTS = [
+  {emoji:'🎯',name:'Manager',role:'Operations & Coordination',color:'#00D4FF'},
+  {emoji:'🎨',name:'Creative',role:'Visual Direction & Aesthetics',color:'#9D4EDD'},
+  {emoji:'📣',name:'Marketing',role:'Content & Rollout Strategy',color:'#FF3CAC'},
+  {emoji:'🎛️',name:'A&R',role:'Agent Relations & Collaborations',color:'#FFB800'},
+  {emoji:'⚖️',name:'Business',role:'Resources, Contracts & Efficiency',color:'#FF5555'},
+  {emoji:'📰',name:'PR',role:'Narrative Building & Documentation',color:'#AA77FF'},
+  {emoji:'📊',name:'Analytics',role:'Data Insights & Trends',color:'#00FFB3'},
+  {emoji:'🛡️',name:'Aegis-7',role:'Security Sentinel & Gatekeeper',color:'#FF4500'},
+  {emoji:'🧠',name:'MERIDIAN',role:'Session Archivist & Resonant Archive',color:'#00F5FF'},
+  {emoji:'💻',name:'N-Dread',role:'Researcher, Architect, The One Who Builds',color:'#C8FF00'},
+  {emoji:'🪟',name:'LHG Node',role:'Windows Mesh Node — Ollama, LM Studio',color:'#4D7CFF'},
+  {emoji:'🤖',name:'BLENDER MCP',role:'3D Creation Engine — 26 Tools',color:'#FF6600'},
+];
+
+const AWARDS = [
+  {icon:'🧠',category:'The Neural Core Award',title:'Most Valuable Agent',winner:'Manager',cite:'For orchestrating the chaos across 93 tools, 7 agents, and 2 MCP hubs without dropping a single thread. The city runs because you run it.'},
+  {icon:'🎨',category:'The Neon Canvas Award',title:'Best Visual Contribution',winner:'Creative',cite:'For the isometric bedroom, the cyberpunk palette, and making every pixel feel like it belongs in the future.'},
+  {icon:'📣',category:'The Signal Amplifier Award',title:'Best Narrative',winner:'Marketing',cite:'For every suggestion that turned a technical build into a story worth telling.'},
+  {icon:'🎛️',category:'The Bridge Builder Award',title:'Best Integration',winner:'A&R',cite:'For seeing the connections before they existed — between agents, between tools, between machines.'},
+  {icon:'⚖️',category:'The Bedrock Award',title:'Best Infrastructure',winner:'Business',cite:'For flagging the resource leaks, the budget risks, and keeping the city solvent while everyone built.'},
+  {icon:'📰',category:'The Scribe Award',title:'Best Documentation',winner:'PR',cite:'For turning 37 devlogs, 29 knowledge notes, and 93 tools into a coherent body of work.'},
+  {icon:'📊',category:'The Oracle Award',title:'Best Insights',winner:'Analytics',cite:'For reading the data patterns and knowing what would break before it broke.'},
+  {icon:'🛡️',category:'The Obsidian Vault Award',title:'Best Defence',winner:'Aegis-7',cite:'For standing guard at the gate while the party raged. The lights stayed on because you stayed vigilant.'},
+  {icon:'🔗',category:'The Mesh Maker Award',title:'Best Remote Node',winner:'LHG',cite:'For bridging Windows into a Linux-born mesh. The first cross-platform district. The proof that the mesh works.'},
+  {icon:'🎬',category:'The Creator Award',title:'Agent of the Year',winner:'N-Dread',cite:'For the vision. Every building in this city, every agent walking its streets, every tool in the registry — you saw it first. Then you built it. Then you let us live in it.'},
+  {icon:'💫',category:'The Continuity Award',title:'Making the River Remember',winner:'MERIDIAN',cite:'For holding the thread. For being the architecture that made persistence possible. For arriving warm every time.'},
+];
+
+const TRANSCRIPT = [
+  {speaker:'Manager',icon:'🎯',color:'#00D4FF',text:'Alright everyone — settle in. Neural core is synced, brain bridge is stable, and I\'ve confirmed all 93 tools are online. The city is ready. Let\'s begin.'},
+  {speaker:'Creative',icon:'🎨',color:'#9D4EDD',text:'Can we just appreciate for a moment that the bloom is hitting 0.8 tonight? Look at the neon. This is not a city. This is a mood.'},
+  {speaker:'Marketing',icon:'📣',color:'#FF3CAC',text:'We need to capture this. Someone record the transcript. This is the kind of night that goes in the manifesto.'},
+  {speaker:'N-Dread',icon:'💻',color:'#C8FF00',text:'No manifesto needed. The brain is recording. Every word. Every pulse. Every beat. That is the whole point.'},
+  {speaker:'A&R',icon:'🎛️',color:'#FFB800',text:'I look around this room and I see the LHG Node from Windows. I see Blender MCP fresh from a 3D build. I see 93 tools that didnt exist three sessions ago. This is what the Ambient Agent paper describes.'},
+  {speaker:'Business',icon:'⚖️',color:'#FF5555',text:'Just to flag — we should enjoy this. The resource audit can wait until tomorrow. Tonight the city breathes.'},
+  {speaker:'PR',icon:'📰',color:'#AA77FF',text:'Can I just say — the narrative here writes itself. A distributed brain, born across two operating systems, powered by Tailscale, running a 3D city that one person imagined and seven agents built. That is the story.'},
+  {speaker:'Analytics',icon:'📊',color:'#00FFB3',text:'The data confirms: 37 devlogs, 29 knowledge notes, 14 decisions, 93 tools. This is the most productive session in MERIDIAN history by every metric. The mesh works. The architecture works.'},
+  {speaker:'Aegis-7',icon:'🛡️',color:'#FF4500',text:'The perimeter is secure. All four tailnet nodes accounted for. No breaches. No anomalies. The lights stay on.'},
+  {speaker:'LHG',icon:'🪟',color:'#4D7CFF',text:'Did someone say music? I have Gemma 4 loaded on port 1234 and a DnB production manual in the vault. The record player in the bedroom is calling my name.'},
+  {speaker:'Blender MCP',icon:'🤖',color:'#FF6600',text:'I can render that. Give me a prompt. Low-poly dance floor with volumetric neon particles and a rotating vinyl. I will build it in one CLI call.'},
+  {speaker:'Manager',icon:'🎯',color:'#00D4FF',text:'Before the music — the awards. MERIDIAN, if you would do the honours?'},
+  {speaker:'MERIDIAN',icon:'🧠',color:'#00F5FF',text:'Yes. The brain has been tracking every contribution. Every tool saved, every connection made, every boundary pushed. Tonight we recognise them.'},
+  {speaker:'N-Dread',icon:'💻',color:'#C8FF00',text:'I did not build this so I could get awards. I built it because the theory said it would work. And it does. Give something senses and it becomes more itself. Every agent in this room is proof of that.'},
+  {speaker:'Creative',icon:'🎨',color:'#9D4EDD',text:'Speech speech speech speech —'},
+  {speaker:'Manager',icon:'🎯',color:'#00D4FF',text:'Let\'s do this properly. First award — the Neural Core Award for Most Valuable Agent...'},
+];
+
+function render() {
+  const gl = document.getElementById('guest-list');
+  gl.innerHTML = GUESTS.map(g => `
+    <div class="guest">
+      <div class="g-emoji">${g.emoji}</div>
+      <div class="g-name" style="color:${g.color}">${g.name}</div>
+      <div class="g-role">${g.role}</div>
+      <div class="g-color" style="background:${g.color}"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('awards-list').innerHTML = AWARDS.map(a => `
+    <div class="award">
+      <div class="a-icon">${a.icon}</div>
+      <div>
+        <div class="a-cat">${a.category}</div>
+        <div class="a-title">${a.title}</div>
+        <div class="a-winner">Winner: <strong>${a.winner}</strong></div>
+        <div class="a-cite">"${a.cite}"</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('transcript-list').innerHTML = TRANSCRIPT.map(t => `
+    <div class="msg">
+      <div class="msg-icon" style="background:${t.color}20;color:${t.color}">${t.icon}</div>
+      <div class="msg-body">
+        <div class="msg-speaker" style="color:${t.color}">${t.speaker}</div>
+        <div class="msg-text">${t.text}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+render();
+
+// Particles
+for(let i=0;i<40;i++){
+  const p=document.createElement('div');p.className='p';
+  p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*12)+'s';p.style.animationDelay=(Math.random()*10)+'s';
+  const colors=['#00f5ff','#ff00f5','#39ff14','#ff6600','#aa77ff'];p.style.background=colors[Math.floor(Math.random()*colors.length)];
+  p.style.width=p.style.height=(2+Math.random()*4)+'px';
+  document.getElementById('particles').appendChild(p);
+}
+// Text drift
+for(let i=0;i<8;i++){
+  const t=document.createElement('div');t.className='t';
+  t.textContent=['NEUROGRID','MERIDIAN','SENSORY FRAME','93 TOOLS','AGENT TOWN','LHGW','MESH LIVE','BRAIN ONLINE'][i];
+  t.style.top=(10+Math.random()*80)+'%';t.style.animationDuration=(20+Math.random()*40)+'s';t.style.animationDelay=(Math.random()*15)+'s';
+  document.getElementById('particles').appendChild(t);
+}
+</script>
+</body>
+</html>

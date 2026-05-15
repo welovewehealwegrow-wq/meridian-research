@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "mcp-hub": {
+      "type": "local",
+      "command": ["node", "mcp-hub/electron/mcp-server.js"],
+      "enabled": true
+    },
+    "neurogrid-brain": {
+      "type": "local",
+      "command": ["node", "mcp-hub/neurogrid-city/brain/mcp-server.js"],
+      "enabled": true
+    },
+    "meridian-mcp": {
+      "type": "local",
+      "command": ["node", "mcp-hub/neurogrid-city/brain/ctrl-mcp-patterns.js"],
+      "enabled": true
+    },
+    "blender-mcp": {
+      "type": "local",
+      "command": ["/tmp/blender-mcp-env/bin/blender-mcp"],
+      "enabled": true
+    },
+    "lhg-neuron": {
+      "type": "local",
+      "command": ["/tmp/run-ssh.sh", "node", "C:\\users\\loveh\\lhg-mcp-server.js"],
+      "enabled": true
+    }
+  }
+}

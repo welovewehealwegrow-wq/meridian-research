@@ -914,6 +914,7 @@ canvas.addEventListener('click',e=>{
 let registryTools=[];
 let brainStatus=null;
 let brainCounts={tools:0,projects:0,knowledge:0,decisions:0,protocols:0,devlog:0,captures:0};
+let loadPending=false;
 
 async function loadBrainStatus(){
   if(!window.mcpHub||!window.mcpHub.getBrainStatus)return;
@@ -942,6 +943,16 @@ async function refreshBrainStatus(){
   }catch(e){/* silent refresh */}
 }
 
+async function loadAllBrainData(){
+  if(loadPending)return;
+  loadPending=true;
+  try{
+    await Promise.all([loadRegistryTools(), loadDomainRecords()]);
+  }finally{
+    loadPending=false;
+  }
+}
+
 document.getElementById('brain-choose')?.addEventListener('click',async()=>{
   if(!window.mcpHub||!window.mcpHub.chooseBrainFolder)return;
   const btn=document.getElementById('brain-choose');
@@ -955,7 +966,7 @@ document.getElementById('brain-choose')?.addEventListener('click',async()=>{
       updateHealthPanel();
       logEv('◈ brain configured','rgba(200,255,0,0.95)');
       document.getElementById('brain-setup')?.classList.remove('visible');
-      await loadRegistryTools();
+      await loadAllBrainData();
     }
   }catch(e){
     console.warn('chooseBrainFolder failed:',e);
@@ -979,7 +990,7 @@ document.getElementById('brain-continue')?.addEventListener('click',async()=>{
     updateHealthPanel();
     document.getElementById('brain-setup')?.classList.remove('visible');
     logEv('◈ using local default brain','rgba(140,180,255,0.7)');
-    await loadRegistryTools();
+    await loadAllBrainData();
   }catch(e){
     console.warn('useDefaultBrain failed:',e);
     logEv('⚠ default brain creation failed','rgba(255,120,80,0.8)');
@@ -1359,7 +1370,7 @@ function animate(ts){
 // ── BOOT ──────────────────────────────────────────────────────────────
 async function boot(){
   await loadBrainStatus();
-  await Promise.all([loadRegistryTools(), loadDomainRecords()]);
+  await loadAllBrainData();
   updateHealthPanel();
 }
 boot();

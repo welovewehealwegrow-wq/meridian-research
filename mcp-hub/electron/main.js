@@ -1,49 +1,50 @@
 "use strict";
 
-if (process.argv.includes("--mcp")) {
-    require("./mcp-server.js");
-    return;
-}
+/**
+ * MCP-HUB · main.js · Electron entry point
+ *
+ * Spawns mcp-server.js as a child process (HTTP mode) and serves vaultmap.html.
+ * No native module dependencies here — the MCP server handles all brain operations.
+ * The renderer connects via localhost HTTP instead of IPC.
+ */
 
-if (process.argv.includes("--exec")) {
-    const script = process.argv[process.argv.indexOf("--exec") + 1];
-    if (script) { require(require("path").resolve(script)); }
-    return;
-}
-
-const fs = require("fs");
-const { app, BrowserWindow, ipcMain, dialog } = require("electron");
-
-// Headless capture mode: renders Vaultmap, saves PNG, exits
-if (process.argv.includes("--capture")) {
-    const out = process.argv[process.argv.indexOf("--capture") + 1] || "/tmp/mcp-vault.png";
-    app.whenReady().then(async () => {
-        const win = new BrowserWindow({ width: 1400, height: 900, show: false, webPreferences: { preload: require("path").join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false } });
-        await win.loadFile(require("path").join(__dirname, "../vaultmap.html"));
-        await new Promise(r => setTimeout(r, 3000));
-        const img = await win.webContents.capturePage();
-        fs.writeFileSync(out, img.toPNG());
-        console.log("Captured:", out, `(${img.getSize().width}x${img.getSize().height})`);
-        app.quit();
-    });
-    return;
-}
+const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
-const {
-    getAllTools, getAllCategories, findTools,
-    addTool, deleteTool, getStats, rebuildFtsIndex,
-    getBrainStatus, configureBrainFolder,
-    addCapture, getCaptures, updateCaptureStatus, deleteCapture,
-    addProject, getProjects, updateProject, deleteProject,
-    addKnowledgeNote, getKnowledgeNotes, updateKnowledgeNote, deleteKnowledgeNote,
-    addDecision, getDecisions, updateDecision, deleteDecision,
-    addProtocol, getProtocols, updateProtocol, deleteProtocol,
-    addDevlogEntry, getDevlogEntries, deleteDevlogEntry,
-    addLink, getLinksFor,
-    getDomainCounts, getCurrentFocus, setCurrentFocus, findMemory,
-} = require("./registry.js");
+const http = require("http");
 
+const MCP_SERVER_PORT = 3456;
 let mainWindow;
+let mcpProcess = null;
+
+function startMcpServer() {
+    const { spawn } = require("child_process");
+    const mcpPath = path.join(__dirname, "mcp-server.js");
+    // Use system Node.js for the MCP server process (better-sqlite3 ABI 137)
+    // rather than Electron's Node (which requires ABI 121 but produces segfaults)
+    const nodeBin = process.env.NODE || process.env.MCP_NODE || "node";
+
+    mcpProcess = spawn(nodeBin, [mcpPath, "--http"], {
+        stdio: ["pipe", "pipe", "pipe"],
+        detached: false,
+        env: { ...process.env }
+    });
+
+    mcpProcess.stdout.on("data", (d) => {
+        const line = d.toString().trim();
+        if (line) console.log("[mcp]", line);
+    });
+
+    mcpProcess.stderr.on("data", (d) => {
+        const line = d.toString().trim();
+        if (line) console.error("[mcp:err]", line);
+    });
+
+    mcpProcess.on("exit", (code) => {
+        if (code !== 0) console.error(`MCP server exited with code ${code}`);
+    });
+
+    return mcpProcess;
+}
 
 function createWindow() {
     mainWindow = new BrowserWindow({
@@ -59,15 +60,28 @@ function createWindow() {
         title: "MCP-HUB"
     });
 
-    // Load vaultmap.html directly — no build step, no dev server
     mainWindow.loadFile(path.join(__dirname, "../vaultmap.html"));
 }
 
-app.whenReady().then(createWindow);
-app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
-app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+app.whenReady().then(() => {
+    startMcpServer();
+    createWindow();
+});
 
-// Screenshot shortcut: CmdOrCtrl+Shift+S — captures the Vaultmap to /tmp/
+app.on("window-all-closed", () => {
+    if (mcpProcess) mcpProcess.kill();
+    if (process.platform !== "darwin") app.quit();
+});
+
+app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+});
+
+app.on("before-quit", () => {
+    if (mcpProcess) mcpProcess.kill();
+});
+
+// Screenshot shortcut
 app.on("browser-window-focus", () => {
     mainWindow?.webContents.on("before-input-event", (_, input) => {
         if (input.key === "S" && input.control && input.shift && input.type === "keyDown") {
@@ -75,80 +89,33 @@ app.on("browser-window-focus", () => {
                 const fs = require("fs");
                 const out = `/tmp/mcp-vault-${Date.now()}.png`;
                 fs.writeFileSync(out, img.toPNG());
-                console.log("📸 Screenshot saved:", out);
+                console.log("Screenshot saved:", out);
             });
         }
     });
 });
 
-// ─── IPC HANDLERS (renderer → main → registry) ───────────────────────────────
-
-ipcMain.handle("registry:getStats",       ()               => getStats());
-ipcMain.handle("registry:getAllTools",    (_, category)    => getAllTools(category));
-ipcMain.handle("registry:getAllCategories",()              => getAllCategories());
-ipcMain.handle("registry:findTools",     (_, q, cat, lim) => findTools(q, cat, lim));
-ipcMain.handle("registry:addTool",       (_, tool)        => { addTool(tool); return { success: true }; });
-ipcMain.handle("registry:deleteTool",    (_, id)          => { deleteTool(id); return { success: true }; });
-ipcMain.handle("registry:rebuildFts",    ()               => rebuildFtsIndex());
-ipcMain.handle("brain:getStatus",        ()               => getBrainStatus());
-ipcMain.handle("brain:useDefault",       ()               => {
-    const status = getBrainStatus();
-    return configureBrainFolder(status.brain_root);
-});
-ipcMain.handle("brain:chooseFolder", async () => {
-    const result = await dialog.showOpenDialog(mainWindow, {
-        title: "Choose MCP-HUB Brain Folder",
-        properties: ["openDirectory", "createDirectory"],
+// Proxy /health to check MCP server is running
+ipcMain.handle("mcp:health", () => {
+    return new Promise((resolve) => {
+        http.get(`http://localhost:${MCP_SERVER_PORT}/health`, (res) => {
+            let data = "";
+            res.on("data", (d) => { data += d; });
+            res.on("end", () => {
+                try { resolve(JSON.parse(data)); }
+                catch { resolve({ status: "ok" }); }
+            });
+        }).on("error", () => resolve({ status: "offline" }));
     });
-    if (result.canceled || !result.filePaths[0]) {
-        return { canceled: true, status: getBrainStatus() };
-    }
-    return { canceled: false, status: configureBrainFolder(result.filePaths[0]) };
 });
 
-// ─── DOMAIN IPC HANDLERS ───────────────────────────────────────────────────────
+ipcMain.handle("mcp:kill", () => {
+    if (mcpProcess) { mcpProcess.kill(); mcpProcess = null; }
+    return { success: true };
+});
 
-// Captures
-ipcMain.handle("domain:addCapture", (_, data) => { addCapture(data); return { success: true }; });
-ipcMain.handle("domain:getCaptures", (_, status) => getCaptures(status));
-ipcMain.handle("domain:updateCaptureStatus", (_, id, status) => { updateCaptureStatus(id, status); return { success: true }; });
-ipcMain.handle("domain:deleteCapture", (_, id) => { deleteCapture(id); return { success: true }; });
-
-// Projects
-ipcMain.handle("domain:addProject", (_, data) => { addProject(data); return { success: true }; });
-ipcMain.handle("domain:getProjects", (_, status) => getProjects(status));
-ipcMain.handle("domain:updateProject", (_, id, data) => { updateProject(id, data); return { success: true }; });
-ipcMain.handle("domain:deleteProject", (_, id) => { deleteProject(id); return { success: true }; });
-
-// Knowledge Notes
-ipcMain.handle("domain:addKnowledgeNote", (_, data) => { addKnowledgeNote(data); return { success: true }; });
-ipcMain.handle("domain:getKnowledgeNotes", () => getKnowledgeNotes());
-ipcMain.handle("domain:updateKnowledgeNote", (_, id, data) => { updateKnowledgeNote(id, data); return { success: true }; });
-ipcMain.handle("domain:deleteKnowledgeNote", (_, id) => { deleteKnowledgeNote(id); return { success: true }; });
-
-// Decisions
-ipcMain.handle("domain:addDecision", (_, data) => { addDecision(data); return { success: true }; });
-ipcMain.handle("domain:getDecisions", (_, status) => getDecisions(status));
-ipcMain.handle("domain:updateDecision", (_, id, data) => { updateDecision(id, data); return { success: true }; });
-ipcMain.handle("domain:deleteDecision", (_, id) => { deleteDecision(id); return { success: true }; });
-
-// Protocols
-ipcMain.handle("domain:addProtocol", (_, data) => { addProtocol(data); return { success: true }; });
-ipcMain.handle("domain:getProtocols", (_, name) => getProtocols(name));
-ipcMain.handle("domain:updateProtocol", (_, id, data) => { updateProtocol(id, data); return { success: true }; });
-ipcMain.handle("domain:deleteProtocol", (_, id) => { deleteProtocol(id); return { success: true }; });
-
-// Devlog
-ipcMain.handle("domain:addDevlogEntry", (_, data) => { addDevlogEntry(data); return { success: true }; });
-ipcMain.handle("domain:getDevlogEntries", (_, limit) => getDevlogEntries(limit));
-ipcMain.handle("domain:deleteDevlogEntry", (_, id) => { deleteDevlogEntry(id); return { success: true }; });
-
-// Links
-ipcMain.handle("domain:addLink", (_, data) => addLink(data));
-ipcMain.handle("domain:getLinksFor", (_, type, id) => getLinksFor(type, id));
-
-// Domain utilities
-ipcMain.handle("domain:getCounts", () => getDomainCounts());
-ipcMain.handle("domain:getCurrentFocus", () => getCurrentFocus());
-ipcMain.handle("domain:setCurrentFocus", (_, focus) => setCurrentFocus(focus));
-ipcMain.handle("domain:findMemory", (_, query, domain, limit) => findMemory(query, domain, limit));
+ipcMain.handle("mcp:restart", () => {
+    if (mcpProcess) mcpProcess.kill();
+    startMcpServer();
+    return { success: true };
+});

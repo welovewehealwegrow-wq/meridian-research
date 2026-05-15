@@ -1,46 +1,69 @@
 "use strict";
 
+/**
+ * MCP-HUB · preload.js · HTTP bridge for vaultmap.html
+ *
+ * The vaultmap renderer talks to the MCP server via localhost HTTP
+ * instead of Electron IPC. This eliminates the native module ABI problem
+ * since Electron never loads better-sqlite3 directly.
+ */
+
 const { contextBridge, ipcRenderer } = require("electron");
+const HTTP_PORT = 3456;
+
+function apiFetch(endpoint, method, body) {
+    return new Promise((resolve, reject) => {
+        const data = body ? JSON.stringify(body) : "";
+        const options = {
+            hostname: "localhost",
+            port: HTTP_PORT,
+            path: "/" + endpoint,
+            method: method || "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Content-Length": Buffer.byteLength(data)
+            }
+        };
+        const req = require("http").request(options, (res) => {
+            let responseData = "";
+            res.on("data", (d) => { responseData += d; });
+            res.on("end", () => {
+                try { resolve(JSON.parse(responseData)); }
+                catch { resolve(responseData); }
+            });
+        });
+        req.on("error", reject);
+        if (body) req.write(data);
+        req.end();
+    });
+}
 
 contextBridge.exposeInMainWorld("mcpHub", {
-    getStats:         ()               => ipcRenderer.invoke("registry:getStats"),
-    getAllTools:       (category)       => ipcRenderer.invoke("registry:getAllTools", category),
-    getAllCategories:  ()               => ipcRenderer.invoke("registry:getAllCategories"),
-    findTools:        (q, cat, limit)  => ipcRenderer.invoke("registry:findTools", q, cat, limit),
-    addTool:          (tool)           => ipcRenderer.invoke("registry:addTool", tool),
-    deleteTool:       (id)             => ipcRenderer.invoke("registry:deleteTool", id),
-    rebuildFts:       ()               => ipcRenderer.invoke("registry:rebuildFts"),
-    getBrainStatus:   ()               => ipcRenderer.invoke("brain:getStatus"),
-    useDefaultBrain:  ()               => ipcRenderer.invoke("brain:useDefault"),
-    chooseBrainFolder:()               => ipcRenderer.invoke("brain:chooseFolder"),
-    // Domain CRUD
-    addCapture:       (data)           => ipcRenderer.invoke("domain:addCapture", data),
-    getCaptures:      (status)         => ipcRenderer.invoke("domain:getCaptures", status),
-    updateCaptureStatus:(id, status)   => ipcRenderer.invoke("domain:updateCaptureStatus", id, status),
-    deleteCapture:    (id)             => ipcRenderer.invoke("domain:deleteCapture", id),
-    addProject:       (data)           => ipcRenderer.invoke("domain:addProject", data),
-    getProjects:      (status)         => ipcRenderer.invoke("domain:getProjects", status),
-    updateProject:    (id, data)       => ipcRenderer.invoke("domain:updateProject", id, data),
-    deleteProject:    (id)             => ipcRenderer.invoke("domain:deleteProject", id),
-    addKnowledgeNote: (data)           => ipcRenderer.invoke("domain:addKnowledgeNote", data),
-    getKnowledgeNotes:()               => ipcRenderer.invoke("domain:getKnowledgeNotes"),
-    updateKnowledgeNote:(id, data)     => ipcRenderer.invoke("domain:updateKnowledgeNote", id, data),
-    deleteKnowledgeNote:(id)           => ipcRenderer.invoke("domain:deleteKnowledgeNote", id),
-    addDecision:      (data)           => ipcRenderer.invoke("domain:addDecision", data),
-    getDecisions:     (status)         => ipcRenderer.invoke("domain:getDecisions", status),
-    updateDecision:   (id, data)       => ipcRenderer.invoke("domain:updateDecision", id, data),
-    deleteDecision:   (id)             => ipcRenderer.invoke("domain:deleteDecision", id),
-    addProtocol:      (data)           => ipcRenderer.invoke("domain:addProtocol", data),
-    getProtocols:     (name)           => ipcRenderer.invoke("domain:getProtocols", name),
-    updateProtocol:   (id, data)       => ipcRenderer.invoke("domain:updateProtocol", id, data),
-    deleteProtocol:   (id)             => ipcRenderer.invoke("domain:deleteProtocol", id),
-    addDevlogEntry:   (data)           => ipcRenderer.invoke("domain:addDevlogEntry", data),
-    getDevlogEntries: (limit)          => ipcRenderer.invoke("domain:getDevlogEntries", limit),
-    deleteDevlogEntry:(id)             => ipcRenderer.invoke("domain:deleteDevlogEntry", id),
-    addLink:          (data)           => ipcRenderer.invoke("domain:addLink", data),
-    getLinksFor:      (type, id)       => ipcRenderer.invoke("domain:getLinksFor", type, id),
-    getDomainCounts:  ()               => ipcRenderer.invoke("domain:getCounts"),
-    getCurrentFocus:  ()               => ipcRenderer.invoke("domain:getCurrentFocus"),
-    setCurrentFocus:  (focus)          => ipcRenderer.invoke("domain:setCurrentFocus", focus),
-    findMemory:       (q, domain, lim) => ipcRenderer.invoke("domain:findMemory", q, domain, lim),
+    // HTTP-based brain operations
+    getHealth:      ()               => apiFetch("health", "GET"),
+    getCatalogue:  ()               => apiFetch("catalogue", "GET"),
+    getBrainStatus: ()              => apiFetch("brain-status", "GET"),
+    getCurrentFocus: ()            => apiFetch("current-focus", "GET"),
+    getAllTools:    (category)      => apiFetch("tools" + (category ? "?category=" + category : ""), "GET"),
+    findTools:     (q, cat, limit) => apiFetch("find-tools", "POST", { query: q, category: cat, limit }),
+    addTool:        (tool)          => apiFetch("execute-tool", "POST", tool),
+    findMemory:     (q, domain, lim) => apiFetch("find-memory", "POST", { query: q, domain, limit: lim }),
+    captureMemory:  (data)         => apiFetch("capture-memory", "POST", data),
+    saveDevlogEntry: (data)        => apiFetch("save-devlog", "POST", data),
+    setCurrentFocus: (focus)       => apiFetch("set-focus", "POST", { focus }),
+
+    // Domain reads
+    getDecisions:  ()              => apiFetch("decisions", "GET"),
+    getProtocols:   ()              => apiFetch("protocols", "GET"),
+    getDevlogEntries: (limit)      => apiFetch("devlog" + (limit ? "?limit=" + limit : ""), "GET"),
+    getProjects:    ()             => apiFetch("projects", "GET"),
+    getKnowledgeNotes: ()          => apiFetch("knowledge", "GET"),
+    getCaptures:    (status)       => apiFetch("captures" + (status ? "?status=" + status : ""), "GET"),
+
+    // Electron control
+    getStats:       ()              => ipcRenderer.invoke("registry:getStats"),
+    rebuildFts:      ()              => ipcRenderer.invoke("registry:rebuildFts"),
+    getBrainHealth: ()              => ipcRenderer.invoke("mcp:health"),
+    restartMcpServer: ()            => ipcRenderer.invoke("mcp:restart"),
+    killMcpServer:   ()             => ipcRenderer.invoke("mcp:kill"),
 });

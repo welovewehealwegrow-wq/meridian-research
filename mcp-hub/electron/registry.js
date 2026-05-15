@@ -6,6 +6,10 @@
  * See MCP_SERVER_BIBLE for rules.
  */
 
+if (require.resolve?.("../dual-abi.js")) {
+    require("../dual-abi.js");
+}
+
 const Database = require("better-sqlite3");
 const path = require("path");
 const fs = require("fs");

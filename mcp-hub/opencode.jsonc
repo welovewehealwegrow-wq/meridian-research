@@ -25,6 +25,11 @@
       "type": "local",
       "command": ["/tmp/run-ssh.sh", "node", "C:\\users\\loveh\\lhg-mcp-server.js"],
       "enabled": true
+    },
+    "auren-mcp": {
+      "type": "local",
+      "command": ["node", "mcp-hub/agents/auren/mcp-server.js"],
+      "enabled": true
     }
   }
 }

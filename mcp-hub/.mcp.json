@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "auren": {
+      "command": "node",
+      "args": ["/home/lhgos/Downloads/MCP_HUB_2/MCP_HUB_2/mcp-hub/agents/auren/mcp-server.js"]
+    }
+  }
+}

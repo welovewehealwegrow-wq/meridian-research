@@ -1,0 +1,88 @@
+{
+  "mcpServers": {
+    "auren": {
+      "args": [
+        "/home/lhgos/Downloads/MCP_HUB_2/MCP_HUB_2/mcp-hub/agents/auren/mcp-server.js"
+      ],
+      "command": "node",
+      "disabled": false
+    },
+    "blender-mcp": {
+      "command": "/tmp/blender-mcp-env/bin/blender-mcp",
+      "disabled": false
+    },
+    "ccxt_trading": {
+      "args": [
+        "/media/lhgos/lhg/_clawctrl_/USB/files (3)/server.py"
+      ],
+      "command": "python",
+      "disabled": true,
+      "env": {
+        "API_KEY": "",
+        "API_SECRET": "",
+        "EXCHANGE_ID": "binance",
+        "SANDBOX_MODE": "true"
+      }
+    },
+    "hybrid_trading": {
+      "args": [
+        "/media/lhgos/lhg/_clawctrl_/USB/hybrid_trading_system.py"
+      ],
+      "command": "python",
+      "disabled": true,
+      "env": {
+        "API_KEY": "",
+        "API_SECRET": "",
+        "AUTO_TRADING": "false",
+        "ENABLE_ML": "true",
+        "ENABLE_RISK": "true",
+        "ENABLE_UI": "false",
+        "EXCHANGE_ID": "binance",
+        "SANDBOX_MODE": "true",
+        "TRADING_MODE": "paper"
+      }
+    },
+    "lhg-neuron": {
+      "args": [
+        "node",
+        "C:\\users\\loveh\\lhg-mcp-server.js"
+      ],
+      "command": "/tmp/run-ssh.sh",
+      "disabled": false
+    },
+    "mcp-hub": {
+      "args": [
+        "/home/lhgos/Downloads/MCP_HUB_2/MCP_HUB_2/mcp-hub/electron/mcp-server.js"
+      ],
+      "command": "node",
+      "disabled": false
+    },
+    "meridian-mcp": {
+      "args": [
+        "/home/lhgos/Downloads/MCP_HUB_2/MCP_HUB_2/mcp-hub/neurogrid-city/brain/ctrl-mcp-patterns.js"
+      ],
+      "command": "node",
+      "disabled": false
+    },
+    "neurogrid-brain": {
+      "args": [
+        "/home/lhgos/Downloads/MCP_HUB_2/MCP_HUB_2/mcp-hub/neurogrid-city/brain/mcp-server.js"
+      ],
+      "command": "node",
+      "disabled": false
+    },
+    "unified_trading": {
+      "args": [
+        "/media/lhgos/lhg/_clawctrl_/USB/unified_trading_system.py"
+      ],
+      "command": "python",
+      "disabled": true,
+      "env": {
+        "EXCHANGE_ID": "binance",
+        "SANDBOX": "true",
+        "TRADING_MODE": "paper",
+        "UI_ENABLED": "false"
+      }
+    }
+  }
+}

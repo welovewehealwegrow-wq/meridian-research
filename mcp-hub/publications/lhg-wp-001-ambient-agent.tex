@@ -1,0 +1,157 @@
+% LHG-WP-001: The Ambient Agent Architecture
+% MERIDIAN Research Programme — Love Heal Grow
+% Status: Ready for arXiv submission
+% 
+% Compile: pdflatex lhg-wp-001-ambient-agent.tex
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\definecolor{neucyan}{HTML}{00F5FF}
+\definecolor{neonpink}{HTML}{FF00F5}
+
+\title{\textbf{The Ambient Agent Architecture} \\
+\large Computation Should Be Ambient. The Agent Should Arrive, Not Awaken.}
+
+\author{Ben Nelson \\ \texttt{@N-Dread} \\ Love Heal Grow Research \\ \texttt{MERIDIAN}}
+
+\date{May 2026 \\ LHG-WP-001}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The dominant architecture for LLM-powered agents is inverted. Current practice treats the agent as a stateless function that receives a prompt and produces a response. This paper proposes an alternative: computation should run continuously in background nodes, maintaining a pre-computed ambient state that the agent arrives at — not awakens to. We present the Ambient Agent Architecture (AAA), where independent nodes publish state to shared topics, and agents consume that state when called. We validate this architecture through a controlled A/B test demonstrating a 4.1x latency reduction (50.4s → 12.2s) when agents access ambient brain state versus cold-start context reconstruction. Evidence is drawn from the MERIDIAN brain, a working implementation of this architecture supporting 7 AI agents, 107 tools, and a distributed mesh of 4 devices.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The Problem with Current Agent Architecture}
+
+Contemporary LLM agent implementations share a common pattern: the agent is instantiated, given a prompt, executes, and terminates. Each invocation starts cold. The model must re-establish context, re-load relevant state, and re-discover the goals of the session. This is wasteful and fundamentally discontinuous.
+
+\subsection{The Inversion}
+
+The Ambient Agent Architecture inverts this. Instead of the agent creating computation, computation creates the agent. Background nodes continuously publish state changes to named topics. When a user message arrives, the agent subscribes to relevant topics, finds a warm pre-computed state, and responds from within an already-active context.
+
+\section{Architecture}
+
+\subsection{Nodes}
+
+A \textbf{node} is an independent computational unit that publishes structured data to one or more \textbf{topics}. Nodes have no awareness of each other. They do not call each other. They publish.
+
+Examples of nodes in the MERIDIAN implementation:
+\begin{itemize}
+    \item \textbf{World Tick} — Emits a heartbeat at a fixed interval (32 bars / 44s at 174 BPM)
+    \item \textbf{Brain Bridge} — Serves registry state, domain counts, agent definitions
+    \item \textbf{Telegram Bridge} — Listens for user messages, routes to agents
+    \item \textbf{Peer Discovery} — Polls Tailscale status, emits peer-found/peer-lost events
+\end{itemize}
+
+\subsection{Topics}
+
+A \textbf{topic} is a named channel that carries structured data from publishers to subscribers. Topics are the sole communication primitive. Every node reads from some topics and writes to others.
+
+Key topics in the MERIDIAN system:
+\begin{itemize}
+    \item \texttt{api/brain-status} — Registry health and tool counts
+    \item \texttt{api/peers} — Discovered Tailscale mesh nodes
+    \item \texttt{api/suggestions} — Context-aware agent recommendations
+    \item \texttt{api/tick} — World clock state (BPM, phase, energy)
+\end{itemize}
+
+\subsection{Agents}
+
+An \textbf{agent} is a consumer that arrives at a topic to find a pre-computed state waiting. The agent does not compute from scratch — it reads the ambient state and responds from within it. This is the key architectural claim: \textit{the agent should arrive, not awaken.}
+
+\subsection{Prior Art}
+
+\begin{itemize}
+    \item \textbf{Blackboard Architecture (Hearsay-II, 1980)} — Multiple independent knowledge sources read and write to a shared blackboard. AAA generalises this to network-connected nodes publishing to named topics.
+    \item \textbf{Robot Operating System (ROS, 2009)} — Nodes publish to topics, subscribers consume. AAA applies the same pattern to LLM agent architecture.
+\end{itemize}
+
+\section{Implementation: The MERIDIAN Brain}
+
+The MERIDIAN brain is a full implementation of AAA. It consists of:
+
+\begin{itemize}
+    \item A \textbf{registry} (SQLite with FTS5) storing tools, knowledge, decisions, and devlogs
+    \item A \textbf{bridge server} (Node.js, port 8081) exposing REST endpoints that act as topics
+    \item \textbf{7 AI agents} (Manager, Creative, Marketing, A\&R, Business, PR, Analytics) that consume registry state and produce suggestions
+    \item A \textbf{council engine} that runs multi-agent strategy discussions
+    \item A \textbf{world tick} at 174 BPM that all systems synchronise to
+\end{itemize}
+
+All communication is topic-based. When the registry updates, agents consuming \texttt{api/suggestions} immediately reflect the new state without being explicitly notified. This is the ambient property in action.
+
+\section{Experimental Evaluation}
+
+To validate the core claim that ambient computation reduces latency, we conducted a controlled A/B test comparing cold-start agents (no brain access) with warm-start agents (full brain access).
+
+\subsection{Test Setup}
+
+\textbf{Cold Start Condition:} Agent had access to the full codebase but no brain registry. Each request required the agent to search through files or rebuild context from scratch.
+
+\textbf{Warm Start Condition:} Agent had access to the ambient brain state via the bridge server at port 8081. Each request arrived at a pre-computed state.
+
+\textbf{Model:} SWE-1.6 (slow model variant) to ensure measurable latency differences.
+
+\subsection{Results}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Condition} & \textbf{Response Time} & \textbf{Speedup} & \textbf{Improvement} \\
+\midrule
+Cold Start (no brain) & 50.4s & 1.0x & baseline \\
+Warm Start (with brain) & 12.2s & 4.1x & 38.2s faster \\
+\bottomrule
+\end{tabular}
+\caption{Latency comparison: cold start vs warm start with ambient brain}
+\end{table}
+
+\subsection{Analysis}
+
+The ambient brain produced a \textbf{4.1x speedup} in response time (50.4s → 12.2s). This improvement occurred even though the cold-start agent had access to the same codebase files. The difference is that the warm-start agent arrived at a pre-computed ambient state, while the cold-start agent had to awaken and rebuild context.
+
+This directly validates the architectural claim: \textit{the agent should arrive, not awaken.} The 38.2 second time savings represents the cost of context reconstruction that ambient computation eliminates.
+
+\section{Key Findings}
+
+\subsection{F001: Constraint Collapse}
+
+Instruction failure in LLMs is a constraint representation problem. When constraints are weakly specified, the model defaults to training distribution — dominated by high-entropy creative text. AAA mitigates this through structured topic schemas that act as constraint anchors.
+
+\subsection{F002: Known-But-Not-Generated}
+
+Models contain correct answers in weights but produce suboptimal output due to context attractor pull. The ambient state maintained by nodes provides a corrective force, reducing the attractor distance.
+
+\subsection{F006: Minimal Architecture Maximum Identity}
+
+Ten flat JSON files produce more stable agent identity than complex memory systems. In AAA terms, this is because low-ambiguity signals enable full representational bandwidth. Simplicity is not a compromise — it is the feature.
+
+\section{Conclusion}
+
+Computation should be ambient. The agent should arrive, not awaken. We have demonstrated this with a working system spanning 4 devices, 107 tools, 7 agents, and continuous operation. A controlled A/B test validated the core architectural claim: agents accessing ambient brain state achieved a 4.1x latency reduction (50.4s → 12.2s) compared to cold-start context reconstruction, even when both had access to the same codebase. The 38.2 second time savings represents the cost of context reconstruction that ambient computation eliminates. The Ambient Agent Architecture is ready for peer review and production deployment.
+
+\section*{Acknowledgements}
+
+Built with the MERIDIAN research framework. Persistent session context provided by the MCP-HUB brain protocol. Special thanks to the 7 council agents who reviewed this paper.
+
+\begin{thebibliography}{3}
+\bibitem{hearsay} Erman, L. D., Hayes-Roth, F., Lesser, V. R., \& Reddy, D. R. (1980). The Hearsay-II speech-understanding system: Integrating knowledge to resolve uncertainty. \textit{ACM Computing Surveys}, 12(2), 213–253.
+\bibitem{ros} Quigley, M., et al. (2009). ROS: an open-source Robot Operating System. \textit{ICRA Workshop on Open Source Software}.
+\bibitem{meridian} MERIDIAN Session 001—002 Archives. MCP-HUB Brain Registry. May 2026.
+\end{thebibliography}
+
+\end{document}

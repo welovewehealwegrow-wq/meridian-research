@@ -1,0 +1,10 @@
+{
+  "name": "mcp-hub-controller",
+  "version": "1.0.0",
+  "description": "Main controller for the MCP Hub extension ecosystem.",
+  "provides": {
+    "tools": [],
+    "commands": ["register-tool"],
+    "events": []
+  }
+}

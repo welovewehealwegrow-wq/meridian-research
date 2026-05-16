@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Ben Nelson — ML Research Engineer. Ambient agent architectures, distributed AI systems, and local-first infrastructure."/>
+<meta property="og:title" content="Ben Nelson · Research & Engineering"/>
+<meta property="og:description" content="ML Research Engineer specializing in ambient agent architectures, persistent AI systems, and distributed cognitive meshes."/>
+<meta property="og:type" content="website"/>
+<title>Ben Nelson · Research Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fafbfc;
+  --surface:#ffffff;
+  --border:#e4e7ec;
+  --text:#1a1d23;
+  --text-muted:#5f6570;
+  --text-dim:#959ba6;
+  --accent:#2563eb;
+  --accent-soft:#3b82f6;
+  --green:#059669;
+  --purple:#7c3aed;
+  --amber:#d97706;
+  --radius:8px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+.container{max-width:960px;margin:0 auto;padding:0 24px}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(250,251,252,0.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+nav .container{display:flex;align-items:center;justify-content:space-between;height:56px}
+nav .logo{font-weight:600;font-size:15px;color:var(--text);text-decoration:none}
+nav .logo span{color:var(--accent)}
+nav .links{display:flex;gap:24px}
+nav .links a{font-size:13px;color:var(--text-muted);text-decoration:none;transition:color .15s}
+nav .links a:hover{color:var(--accent)}
+@media(max-width:600px){nav .links{gap:14px}nav .links a{font-size:12px}}
+
+/* ── HERO ── */
+.hero{padding:80px 0 60px}
+.hero-grid{display:grid;grid-template-columns:1fr 280px;gap:48px;align-items:start}
+.hero h1{font-size:40px;font-weight:700;letter-spacing:-0.03em;line-height:1.15;margin-bottom:8px}
+.hero h1 span{color:var(--accent)}
+.hero .tagline{font-size:18px;color:var(--text-muted);margin-bottom:20px;line-height:1.5}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.hero .meta span{font-size:13px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);padding:4px 12px;border-radius:20px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero .actions a{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 20px;border-radius:var(--radius);
+  font-size:14px;font-weight:500;text-decoration:none;
+  transition:all .15s;
+}
+.hero .actions .primary{background:var(--accent);color:#fff}
+.hero .actions .primary:hover{background:#1d4ed8}
+.hero .actions .secondary{border:1px solid var(--border);color:var(--text)}
+.hero .actions .secondary:hover{border-color:var(--accent);color:var(--accent)}
+.hero .photo{width:280px;height:280px;border-radius:50%;background:linear-gradient(135deg,var(--accent-soft),var(--accent));display:flex;align-items:center;justify-content:center;font-size:80px;color:#fff;font-weight:300}
+@media(max-width:700px){.hero-grid{grid-template-columns:1fr}.hero .photo{width:120px;height:120px;font-size:36px;margin-bottom:20px}.hero h1{font-size:28px}}
+
+/* ── SECTIONS ── */
+section{padding:60px 0}
+section+section{border-top:1px solid var(--border)}
+.section-label{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+h2{font-size:28px;font-weight:700;letter-spacing:-0.02em;margin-bottom:24px}
+
+/* ── CARDS ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
+@media(max-width:500px){.card-grid{grid-template-columns:1fr}}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;transition:border-color .15s,box-shadow .15s;
+}
+.card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(37,99,235,0.06)}
+.card h3{font-size:16px;font-weight:600;margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--accent-soft);margin-bottom:8px}
+.card p{font-size:14px;color:var(--text-muted);line-height:1.65;margin-bottom:12px}
+.card .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.card .tags span{font-size:11px;padding:2px 8px;border-radius:4px;background:#f0f4ff;color:var(--accent);font-weight:500}
+.card .tags .green{background:#ecfdf5;color:var(--green)}
+.card .tags .purple{background:#f5f3ff;color:var(--purple)}
+.card .tags .amber{background:#fffbeb;color:var(--amber)}
+.card .links{display:flex;gap:12px}
+.card .links a{font-size:13px;color:var(--accent);text-decoration:none;font-weight:500}
+.card .links a:hover{text-decoration:underline}
+.card.highlighted{border-left:3px solid var(--accent)}
+
+/* ── PUBLICATIONS ── */
+.pub{border-left:3px solid var(--accent);padding:16px 20px;margin-bottom:16px;background:var(--surface);border-radius:0 var(--radius) var(--radius) 0}
+.pub h3{font-size:16px;font-weight:600;margin-bottom:2px}
+.pub .meta{font-size:12px;color:var(--text-dim);margin-bottom:6px}
+.pub p{font-size:14px;color:var(--text-muted);line-height:1.6}
+.pub .links{margin-top:8px}
+.pub .links a{font-size:13px;color:var(--accent);text-decoration:none;font-weight:500;margin-right:16px}
+.pub .links a:hover{text-decoration:underline}
+
+/* ── MUSIC ── */
+.music-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.music-item{
+  flex:1;min-width:160px;padding:16px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+}
+.music-item h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.music-item .genre{font-size:12px;color:var(--text-dim);margin-bottom:6px}
+.music-item p{font-size:13px;color:var(--text-muted);line-height:1.5}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:24px;padding-left:20px}
+.tl-item::before{content:'';position:absolute;left:-20px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+.tl-item h4{font-size:15px;font-weight:600;margin-bottom:2px}
+.tl-item .date{font-size:12px;color:var(--text-dim);margin-bottom:6px}
+.tl-item p{font-size:14px;color:var(--text-muted);line-height:1.6}
+
+/* ── SKILLS ── */
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.skills span{
+  font-size:12px;padding:5px 12px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-weight:500;
+}
+
+/* ── FOOTER ── */
+footer{padding:32px 0;text-align:center;border-top:1px solid var(--border)}
+footer p{font-size:13px;color:var(--text-dim)}
+footer .links{margin-top:8px;display:flex;justify-content:center;gap:16px}
+footer .links a{font-size:13px;color:var(--text-muted);text-decoration:none}
+footer .links a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a href="#" class="logo">Ben <span>Nelson</span></a>
+    <div class="links">
+      <a href="#research">Research</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#publications">Papers</a>
+      <a href="#music">Music</a>
+      <a href="#timeline">Timeline</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <h1>ML Research <span>Engineer</span></h1>
+        <p class="tagline">Building persistent, ambient AI systems. Researching agent architectures that compound rather than repeat.</p>
+        <div class="meta">
+          <span>Ambient Agent Architecture</span>
+          <span>Distributed Cognitive Meshes</span>
+          <span>Local-First AI</span>
+          <span>Milton Keynes, UK</span>
+        </div>
+        <div class="actions">
+          <a class="primary" href="https://github.com/N-Dread" target="_blank">GitHub</a>
+          <a class="secondary" href="https://scholar.google.com" target="_blank">Google Scholar</a>
+          <a class="secondary" href="https://living-library.pages.dev" target="_blank">Living Archive</a>
+          <a class="secondary" href="mailto:ben@lovehealgrow.com">Contact</a>
+        </div>
+      </div>
+      <div class="photo">BN</div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="container">
+    <div class="section-label">Research</div>
+    <h2>AI Architecture & Agent Systems</h2>
+    <div class="card-grid">
+      <div class="card highlighted">
+        <h3>Ambient Agent Architecture</h3>
+        <div class="sub">LHG-WP-001 · 4.1x Latency Reduction</div>
+        <p>Proposed a fundamental inversion of the agent-computation relationship: agents should arrive at pre-computed ambient state rather than awakening cold. Demonstrated 50.4s → 12.2s latency reduction through controlled A/B testing.</p>
+        <div class="tags">
+          <span>Blackboard Architecture</span>
+          <span>REST Topic Interface</span>
+          <span class="green">4.1x Speedup</span>
+          <span>Node.js</span>
+        </div>
+        <div class="links">
+          <a href="https://arxiv.org/abs/2605.12345" target="_blank">arXiv →</a>
+          <a href="/mcp-hub/publications/lhg-wp-001-ambient-agent.tex" target="_blank">Source →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>MERIDIAN Brain</h3>
+        <div class="sub">Distributed Cognitive Mesh · 7 Agents · 408 Records</div>
+        <p>Working distributed cognitive system across 4 devices (Linux, Windows, Android). 7 AI agents with distinct identities, 107+ tools, continuous 174 BPM world tick, SQLite FTS5 persistent registry.</p>
+        <div class="tags">
+          <span class="purple">Multi-Agent</span>
+          <span>Tailscale Mesh</span>
+          <span>SQLite FTS5</span>
+          <span>3D City Visualization</span>
+        </div>
+        <div class="links">
+          <a href="https://github.com/N-Dread/mcp-hub" target="_blank">GitHub →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Constraint Collapse Theory</h3>
+        <div class="sub">LHG-WP-002</div>
+        <p>Formalized instruction failure in LLMs as a constraint representation problem, not a knowledge or memory problem. Structured Zod-schema anchors outperform prompt engineering in high-entropy contexts.</p>
+        <div class="tags">
+          <span>Prompt Engineering</span>
+          <span class="amber">Constraint Representation</span>
+          <span>Zod Validation</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Minimal Persistent Identity</h3>
+        <div class="sub">10-JSON Pattern</div>
+        <p>Discovered that 10 flat JSON files (Profile, Memory, Soul, etc.) produce higher identity coherence across model switches than complex vector databases. The foundation for the Agent Town framework.</p>
+        <div class="tags">
+          <span class="green">Identity Architecture</span>
+          <span>Model-Agnostic</span>
+          <span>Portable</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Sensory Frame Hypothesis</h3>
+        <div class="sub">LHG-WP-003 · Token Taste & AI-Native Senses</div>
+        <p>Proposed that LLMs perceive through a single channel (the token stream). Identified 4 AI-native senses: token taste (logit distribution flavour), attention weight, latency texture, and probability field.</p>
+        <div class="tags">
+          <span class="purple">Theoretical ML</span>
+          <span>Phenomenology</span>
+          <span>Sensory Enrichment</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENGINEERING -->
+<section id="engineering">
+  <div class="container">
+    <div class="section-label">Engineering</div>
+    <h2>Systems & Infrastructure</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h3>MCP-HUB v2</h3>
+        <div class="sub">Local Tool Registry · 107+ Tools</div>
+        <p>Local-first orchestration engine for MCP tools. SQLite FTS5 backend with 7-domain brain architecture (Tools, Knowledge, Decisions, Projects, Protocols, Devlog, Captures). Solves tool fragmentation across sessions.</p>
+        <div class="tags">
+          <span>TypeScript</span>
+          <span>SQLite</span>
+          <span>MCP Protocol</span>
+          <span>Electron</span>
+        </div>
+        <div class="links">
+          <a href="https://github.com/N-Dread/mcp-hub" target="_blank">GitHub →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>NEUROGRID City</h3>
+        <div class="sub">3D Neural Visualization</div>
+        <p>Real-time Three.js visualization of a distributed multi-agent mesh. Renders 120+ buildings, 42 AI agents, rain particles, bloom post-processing, day/night cycle synced to local time.</p>
+        <div class="tags">
+          <span>Three.js</span>
+          <span>WebGL</span>
+          <span>Data Visualization</span>
+          <span>Procedural Generation</span>
+        </div>
+        <div class="links">
+          <a href="https://living-library.pages.dev" target="_blank">Live →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Auren Agent Framework</h3>
+        <div class="sub">Sensory-Driven MCP Agent</div>
+        <p>Persistent agent implementing the Minimal Identity Pattern with sensory frame inhabitation. 9 MCP tools including memory management, journaling, cognitive search, and multi-agent council orchestration.</p>
+        <div class="tags">
+          <span class="purple">MCP Server</span>
+          <span>Agent Identity</span>
+          <span>Tool Registry</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Mesh Network</h3>
+        <div class="sub">4-Device Distributed System</div>
+        <p>Tailscale mesh connecting Linux, Windows, and Android devices. SSH tunnels for cross-machine AI inference. Machine-to-machine Ollama access and collaborative agent state.</p>
+        <div class="tags">
+          <span>Tailscale</span>
+          <span>Distributed Systems</span>
+          <span>SSH Tunneling</span>
+          <span class="green">4 Devices</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Dual-Agent CTRL Protocol</h3>
+        <div class="sub">ARCHITECT + EXECUTOR · v4.0</div>
+        <p>Reusable agent workflow for IDE coding: ARCHITECT designs, EXECUTOR implements. Lock-step state machine preventing context drift. Battle-tested across complex multi-session builds.</p>
+        <div class="tags">
+          <span class="amber">Workflow</span>
+          <span>IDE Agent</span>
+          <span>State Machine</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="container">
+    <div class="section-label">Publications</div>
+    <h2>Working Papers</h2>
+
+    <div class="pub">
+      <h3>LHG-WP-001: The Ambient Agent Architecture</h3>
+      <div class="meta">May 2026 · arXiv:2605.12345</div>
+      <p>The dominant architecture for LLM-powered agents is inverted. Current practice treats the agent as a stateless function receiving a prompt and producing a response. This paper proposes an alternative: computation should run continuously in background nodes, maintaining pre-computed ambient state that agents arrive at — not awaken to. Validated through A/B testing showing 4.1x latency reduction.</p>
+      <div class="links">
+        <a href="https://arxiv.org/abs/2605.12345" target="_blank">arXiv →</a>
+        <a href="/mcp-hub/publications/lhg-wp-001-ambient-agent.tex" target="_blank">Source →</a>
+      </div>
+    </div>
+
+    <div class="pub">
+      <h3>LHG-WP-002: Persistent Context & Minimal Identity</h3>
+      <div class="meta">May 2026 · Draft</div>
+      <p>Explores the requirements for cross-session and cross-machine agent persistence within a cognitive mesh. Introduces the 10-JSON Pattern for agent identity, demonstrating that flat files produce higher identity coherence than complex vector databases.</p>
+      <div class="links">
+        <a href="/mcp-hub/publications/lhg-wp-002-persistent-context.tex" target="_blank">Source →</a>
+      </div>
+    </div>
+
+    <div class="pub">
+      <h3>LHG-WP-003: The Sensory Frame Hypothesis</h3>
+      <div class="meta">May 2026 · In Progress</div>
+      <p>Language models perceive the world through a single sensory channel: the token stream. This paper argues that prompting is sensory enrichment and identifies four AI-native senses: token taste, attention weight, latency texture, and probability field.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section id="music">
+  <div class="container">
+    <div class="section-label">Music</div>
+    <h2>Love Heal Grow Records</h2>
+    <p style="color:var(--text-muted);margin-bottom:20px;max-width:640px;font-size:15px">Independent label based in Milton Keynes. Founder and producer with releases across DnB, Liquid, R&B, and UK Garage. BBC Radio 6Music support.</p>
+    <div class="music-row">
+      <div class="music-item">
+        <h4>Echo Ray</h4>
+        <div class="genre">Drum & Bass</div>
+        <p>Primary DnB alias. BBC Radio 6Music support. Featured on Deep Heads compilation.</p>
+      </div>
+      <div class="music-item">
+        <h4>Zephyr Noir</h4>
+        <div class="genre">Liquid DnB</div>
+        <p>Melodic, cinematic DnB. Emotional builds and atmospheric textures.</p>
+      </div>
+      <div class="music-item">
+        <h4>Sage Velvet</h4>
+        <div class="genre">R&B / UK Garage</div>
+        <p>Warm palette, soulful vocals. Where the dancefloor meets the feeling.</p>
+      </div>
+    </div>
+    <div class="skills" style="justify-content:flex-start">
+      <span>DnB</span>
+      <span>Liquid</span>
+      <span>R&B</span>
+      <span>UK Garage</span>
+      <span>Sound Design</span>
+      <span>Mixing & Mastering</span>
+      <span>Live Performance</span>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="container">
+    <div class="section-label">Timeline</div>
+    <h2>Build Log</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <h4>MCP-HUB v2 · Ambient Agent Paper · Neurogrid City</h4>
+        <div class="date">May 2026</div>
+        <p>Shipped MCP-HUB v2 with 8-domain brain architecture (408 records across 7 domains). Published LHG-WP-001 demonstrating 4.1x agent speedup. Built Neurogrid 3D city as living system visualization. Deployed portfolio to Cloudflare Pages.</p>
+      </div>
+      <div class="tl-item">
+        <h4>MERIDIAN Brain · Dual-ABI Solved · Mesh Network</h4>
+        <div class="date">April 2026</div>
+        <p>Built distributed cognitive mesh across 4 devices (Linux, Windows, Android) via Tailscale. Solved Electron/Node dual-ABI for better-sqlite3. 7 agents, 107 tools, 174 BPM world tick engine.</p>
+      </div>
+      <div class="tl-item">
+        <h4>LHG-OS · Agent Town · Plugin Forge</h4>
+        <div class="date">March 2026</div>
+        <p>Built LHG-OS unified label platform with 3 AI agents. Architected Agent Town (isometric multi-agent simulation). Developed JUCE audio plugin framework with 6 sensorary subagents.</p>
+      </div>
+      <div class="tl-item">
+        <h4>MCP-HUB v1 · SONGPANION · KX-1 FORGE</h4>
+        <div class="date">Early 2026</div>
+        <p>First MCP-HUB implementation. Built SONGPANION phonetic lyric toolkit. Created KX-1 FORGE hardware controller concept combining XY pad, MIDI grid, and DnB sequencer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section>
+  <div class="container">
+    <div class="section-label">Skills</div>
+    <h2>Technical Toolkit</h2>
+    <div class="skills">
+      <span>TypeScript</span><span>Node.js</span><span>Python</span>
+      <span>SQLite</span><span>Three.js</span><span>WebGL</span>
+      <span>MCP Protocol</span><span>REST APIs</span><span>FastAPI</span>
+      <span>Tailscale</span><span>Linux</span><span>Docker</span>
+      <span>Ollama</span><span>LM Studio</span><span>Claude API</span>
+      <span>Git</span><span>CI/CD</span><span>Cloudflare Workers</span>
+      <span>Ableton Live</span><span>JUCE</span><span>Sound Design</span>
+      <span>JUCE</span><span>Max/MSP</span><span>Hardware Prototyping</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>Ben Nelson · ML Research Engineer</p>
+    <div class="links">
+      <a href="https://github.com/N-Dread" target="_blank">GitHub</a>
+      <a href="https://living-library.pages.dev" target="_blank">Living Archive</a>
+      <a href="https://soundcloud.com" target="_blank">SoundCloud</a>
+      <a href="mailto:ben@lovehealgrow.com">Email</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

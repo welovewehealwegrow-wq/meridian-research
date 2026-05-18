@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUREN's Network Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        .glow-cyan { text-shadow: 0 0 12px rgba(6, 182, 212, 0.4); }
+        .glow-purple { text-shadow: 0 0 12px rgba(168, 85, 247, 0.4); }
+        .glow-green { text-shadow: 0 0 12px rgba(34, 197, 94, 0.4); }
+        .glow-amber { text-shadow: 0 0 12px rgba(245, 158, 11, 0.4); }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500 to-cyan-700 flex items-center justify-center">
+                        <i class="fa-solid fa-brain text-2xl text-slate-950"></i>
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-cyan-400 rounded-full animate-pulse"></div>
+                </div>
+                <div>
+                    <h1 class="font-serif text-2xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-cyan-500">AUREN</h1>
+                    <p class="text-[9px] text-cyan-500/80 font-mono tracking-widest uppercase">Network Perception</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="text-xs font-mono text-slate-400">Perception Active</p>
+                    <p id="uptime" class="text-sm font-mono text-cyan-400">Loading...</p>
+                </div>
+                <button onclick="refreshAll()" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-cyan-400 transition-all">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto p-4 space-y-4">
+        
+        <!-- Quick Stats Row -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-cyan-500/10 rounded-lg">
+                        <i class="fa-solid fa-server text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-mono uppercase">Local Services</p>
+                        <p id="stat-services" class="text-2xl font-bold text-cyan-400">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-purple-500/10 rounded-lg">
+                        <i class="fa-solid fa-network-wired text-purple-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-mono uppercase">Mesh Peers</p>
+                        <p id="stat-peers" class="text-2xl font-bold text-purple-400">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-emerald-500/10 rounded-lg">
+                        <i class="fa-solid fa-check-double text-emerald-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-mono uppercase">Online</p>
+                        <p id="stat-online" class="text-2xl font-bold text-emerald-400">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-amber-500/10 rounded-lg">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 font-mono uppercase">Last Update</p>
+                        <p id="stat-updated" class="text-sm font-mono text-amber-400">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            
+            <!-- Local Services -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <h2 class="font-serif text-lg font-bold text-white flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-server text-cyan-400"></i>
+                    Local Routes
+                    <span class="text-xs font-mono text-slate-500 ml-auto">This Machine</span>
+                </h2>
+                <div id="services-list" class="space-y-2 max-h-64 overflow-y-auto">
+                    <p class="text-slate-500 text-sm font-mono">Scanning...</p>
+                </div>
+            </div>
+
+            <!-- Mesh Peers -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <h2 class="font-serif text-lg font-bold text-white flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-network-wired text-purple-400"></i>
+                    Mesh Network
+                    <span class="text-xs font-mono text-slate-500 ml-auto">Tailscale</span>
+                </h2>
+                <div id="peers-list" class="space-y-2 max-h-64 overflow-y-auto">
+                    <p class="text-slate-500 text-sm font-mono">Scanning...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Neural Core Visualization -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h2 class="font-serif text-lg font-bold text-white flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-circle-nodes text-amber-400"></i>
+                Neural Network Map
+            </h2>
+            <div class="relative h-48 bg-slate-950 rounded-xl overflow-hidden" id="network-map">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Brain Bridge Status -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h2 class="font-serif text-lg font-bold text-white flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-brain text-emerald-400"></i>
+                MCP-HUB Brain Status
+            </h2>
+            <div id="brain-status" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <p class="text-slate-500 text-sm font-mono">Loading brain status...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const NETWORK_API = 'http://localhost:8181/api/scan';
+        const BRAIN_API = 'http://localhost:8081/api/brain-status';
+        let startTime = Date.now();
+
+        function formatUptime() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            if (elapsed < 60) return `${elapsed}s`;
+            if (elapsed < 3600) return `${Math.floor(elapsed/60)}m`;
+            return `${Math.floor(elapsed/3600)}h ${Math.floor((elapsed%3600)/60)}m`;
+        }
+
+        async function fetchNetwork() {
+            try {
+                const res = await fetch(NETWORK_API);
+                return await res.json();
+            } catch (e) {
+                console.error('Network API error:', e);
+                return { ports: [], peers: [], timestamp: null };
+            }
+        }
+
+        async function fetchBrain() {
+            try {
+                const res = await fetch(BRAIN_API);
+                return await res.json();
+            } catch (e) {
+                console.error('Brain API error:', e);
+                return null;
+            }
+        }
+
+        function renderServices(ports) {
+            const container = document.getElementById('services-list');
+            if (!ports || ports.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 text-sm font-mono">No services detected</p>';
+                return;
+            }
+            
+            container.innerHTML = ports.map(p => `
+                <div class="flex items-center justify-between p-3 bg-slate-950 rounded-lg border border-slate-800 hover:border-cyan-500/30 transition-all">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">${p.icon}</span>
+                        <div>
+                            <p class="font-mono text-cyan-400 text-sm">${p.name}</p>
+                            <p class="text-[10px] text-slate-500">localhost:${p.port}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded text-[10px] font-mono">ONLINE</span>
+                        <span class="text-[10px] text-slate-600 font-mono">${p.type}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPeers(peers) {
+            const container = document.getElementById('peers-list');
+            if (!peers || peers.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 text-sm font-mono">No mesh peers detected</p>';
+                return;
+            }
+            
+            container.innerHTML = peers.map(p => `
+                <div class="flex items-center justify-between p-3 bg-slate-950 rounded-lg border border-slate-800 hover:border-purple-500/30 transition-all">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">${p.online ? '🟢' : '🔴'}</span>
+                        <div>
+                            <p class="font-mono text-purple-400 text-sm">${p.hostname}</p>
+                            <p class="text-[10px] text-slate-500">${p.ip}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] text-slate-400 font-mono">${p.os}</p>
+                        <p class="text-[10px] text-slate-600 font-mono">${p.online ? 'ONLINE' : 'OFFLINE'}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBrainStatus(brain) {
+            const container = document.getElementById('brain-status');
+            if (!brain) {
+                container.innerHTML = '<p class="text-slate-500 text-sm font-mono">Brain bridge unavailable</p>';
+                return;
+            }
+
+            const stats = brain.stats || {};
+            container.innerHTML = `
+                <div class="p-3 bg-slate-950 rounded-lg">
+                    <p class="text-[10px] text-slate-400 font-mono uppercase">Tools</p>
+                    <p class="text-xl font-bold text-emerald-400">${stats.total || '-'}</p>
+                </div>
+                <div class="p-3 bg-slate-950 rounded-lg">
+                    <p class="text-[10px] text-slate-400 font-mono uppercase">Devlogs</p>
+                    <p class="text-xl font-bold text-amber-400">${stats.devlog || '-'}</p>
+                </div>
+                <div class="p-3 bg-slate-950 rounded-lg">
+                    <p class="text-[10px] text-slate-400 font-mono uppercase">Knowledge</p>
+                    <p class="text-xl font-bold text-cyan-400">${stats.knowledge || '-'}</p>
+                </div>
+                <div class="p-3 bg-slate-950 rounded-lg">
+                    <p class="text-[10px] text-slate-400 font-mono uppercase">Projects</p>
+                    <p class="text-xl font-bold text-purple-400">${stats.projects || '-'}</p>
+                </div>
+            `;
+        }
+
+        function renderNetworkMap(ports, peers) {
+            const container = document.getElementById('network-map');
+            const nodes = [];
+            
+            // Central node (AUREN)
+            nodes.push({ x: 50, y: 50, icon: 'fa-brain', color: 'cyan', label: 'AUREN', size: 40 });
+            
+            // Service nodes (left side)
+            ports.forEach((p, i) => {
+                const angle = -Math.PI/2 + (i * Math.PI / (ports.length + 1));
+                nodes.push({
+                    x: 20 + Math.cos(angle) * 15,
+                    y: 50 + Math.sin(angle) * 25,
+                    icon: p.icon === '🤖' ? 'fa-robot' : p.icon === '🧠' ? 'fa-brain' : 'fa-server',
+                    color: 'emerald',
+                    label: p.name,
+                    size: 24
+                });
+            });
+            
+            // Peer nodes (right side)
+            peers.forEach((p, i) => {
+                const angle = Math.PI/2 + (i * Math.PI / (peers.length + 1));
+                nodes.push({
+                    x: 80 + Math.cos(angle) * 15,
+                    y: 50 + Math.sin(angle) * 25,
+                    icon: 'fa-network-wired',
+                    color: 'purple',
+                    label: p.hostname,
+                    size: 24
+                });
+            });
+
+            // SVG rendering
+            let svg = `<svg viewBox="0 0 100 100" class="w-full h-full">`;
+            
+            // Lines from center to nodes
+            nodes.slice(1).forEach(n => {
+                svg += `<line x1="50" y1="50" x2="${n.x}" y2="${n.y}" stroke="#334155" stroke-width="0.3" stroke-dasharray="2,1"/>`;
+            });
+            
+            // Nodes
+            nodes.forEach(n => {
+                const colors = { cyan: '#06b6d4', emerald: '#10b981', purple: '#a855f7', amber: '#f59e0b' };
+                svg += `
+                    <circle cx="${n.x}" cy="${n.y}" r="${n.size/100 * 25}" fill="slate-900" stroke="${colors[n.color]}" stroke-width="1" class="animate-pulse-glow"/>
+                    <text x="${n.x}" y="${n.y}" text-anchor="middle" dominant-baseline="central" font-size="8" fill="${colors[n.color]}">
+                        <i class="fa-solid ${n.icon}"></i>
+                    </text>
+                `;
+            });
+            
+            svg += '</svg>';
+            container.innerHTML = svg;
+        }
+
+        async function refreshAll() {
+            document.getElementById('uptime').innerText = formatUptime();
+            
+            const [network, brain] = await Promise.all([fetchNetwork(), fetchBrain()]);
+            
+            // Update stats
+            document.getElementById('stat-services').innerText = network.ports?.length || 0;
+            document.getElementById('stat-peers').innerText = network.peers?.length || 0;
+            document.getElementById('stat-online').innerText = (network.ports?.length || 0) + (network.peers?.filter(p => p.online).length || 0);
+            
+            const time = network.timestamp ? new Date(network.timestamp).toLocaleTimeString() : '-';
+            document.getElementById('stat-updated').innerText = time;
+            
+            // Render
+            renderServices(network.ports);
+            renderPeers(network.peers);
+            renderBrainStatus(brain);
+            renderNetworkMap(network.ports || [], network.peers || []);
+        }
+
+        // Auto-refresh every 10 seconds
+        window.onload = () => {
+            refreshAll();
+            setInterval(refreshAll, 10000);
+            setInterval(() => {
+                document.getElementById('uptime').innerText = formatUptime();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

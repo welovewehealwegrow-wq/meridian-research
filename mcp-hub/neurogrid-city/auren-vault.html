@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AUREN — Personal Vault</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#010508}
+canvas{display:block;width:100%!important;height:100%!important}
+#ui{position:fixed;inset:0;pointer-events:none;font-family:'Fira Code',monospace}
+
+/* ── HEADER ── */
+#title{
+  position:absolute;top:18px;left:18px;color:rgba(6,182,212,0.85);
+  font-size:12px;letter-spacing:0.2em;
+}
+#title span{font-size:18px;font-weight:700;letter-spacing:0.3em}
+#title small{font-size:9px;color:rgba(6,182,212,0.5);display:block;margin-top:4px}
+#title .back{color:rgba(6,182,212,0.6);cursor:pointer;text-decoration:underline}
+
+/* ── HUD ── */
+#hud{
+  position:absolute;bottom:18px;left:18px;
+  font-size:10px;line-height:1.85;
+  color:rgba(6,182,212,0.85);
+  background:rgba(1,8,18,0.85);
+  padding:13px 16px;border-radius:4px;
+  border-left:2px solid rgba(6,182,212,0.5);
+  backdrop-filter:blur(8px);
+  max-width:320px;
+}
+
+/* ── METRICS PANEL (Grafana-style) ── */
+#metrics-panel{
+  position:absolute;top:18px;right:18px;
+  background:rgba(1,8,18,0.9);
+  border:1px solid rgba(6,182,212,0.2);
+  border-radius:6px;
+  padding:12px;
+  min-width:200px;
+  backdrop-filter:blur(10px);
+}
+.mp-title{
+  font-size:10px;color:rgba(6,182,212,0.8);letter-spacing:0.15em;margin-bottom:10px;
+  border-bottom:1px solid rgba(6,182,212,0.2);padding-bottom:6px;
+}
+.mp-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.mp-label{font-size:9px;color:rgba(160,200,220,0.6)}
+.mp-value{font-size:11px;font-weight:600}
+.mp-value.cyan{color:#06b6d4}
+.mp-value.amber{color:#f59e0b}
+.mp-value.emerald{color:#10b981}
+.mp-bar{height:3px;background:rgba(6,182,212,0.1);border-radius:2px;overflow:hidden;margin-top:2px}
+.mp-bar-fill{height:100%;background:linear-gradient(90deg,#06b6d4,#10b981);border-radius:2px;transition:width 0.5s}
+
+/* ── NODE INFO ── */
+#node-info{
+  position:absolute;top:18px;right:18px;bottom:60px;
+  width:280px;
+  background:rgba(1,8,18,0.92);
+  border:1px solid rgba(6,182,212,0.15);
+  border-right:2px solid rgba(6,182,212,0.4);
+  border-radius:4px;
+  color:rgba(180,220,240,0.85);font-size:10px;line-height:1.7;
+  backdrop-filter:blur(10px);
+  opacity:0;transition:opacity 0.25s;
+  display:flex;flex-direction:column;
+  overflow:hidden;z-index:100;
+}
+#node-info.visible{opacity:1}
+#node-info-header{padding:12px 14px 6px;flex-shrink:0;border-bottom:1px solid rgba(6,182,212,0.1)}
+.node-name{font-size:12px;letter-spacing:0.12em;color:rgba(6,182,212,0.9);margin-bottom:3px}
+.node-region{font-size:9px;color:rgba(6,182,212,0.5);letter-spacing:0.1em}
+#node-info-body{flex:1;overflow-y:auto;padding:8px 14px 10px}
+
+/* ── REGION SELECTOR ── */
+#regions{
+  position:absolute;bottom:18px;right:18px;
+  background:rgba(1,8,18,0.85);
+  border:1px solid rgba(6,182,212,0.15);
+  border-radius:4px;padding:10px;
+  backdrop-filter:blur(8px);
+}
+#regions p{font-size:9px;color:rgba(6,182,212,0.5);letter-spacing:0.1em;margin-bottom:8px}
+.r-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.r-btn{
+  padding:6px 8px;font-size:8px;letter-spacing:0.1em;
+  background:rgba(6,182,212,0.05);
+  border:1px solid rgba(6,182,212,0.2);
+  color:rgba(6,182,212,0.6);
+  border-radius:3px;cursor:pointer;
+  transition:all 0.2s;
+}
+.r-btn:hover{background:rgba(6,182,212,0.15);border-color:rgba(6,182,212,0.4)}
+.r-btn.active{background:rgba(6,182,212,0.2);border-color:#06b6d4;color:#06b6d4}
+
+/* ── PERCEPTION STREAM ── */
+#perception-stream{
+  position:absolute;left:18px;top:50%;transform:translateY(-50%);
+  width:180px;max-height:300px;
+  overflow-y:auto;
+  background:rgba(1,8,18,0.7);
+  border:1px solid rgba(6,182,212,0.1);
+  border-radius:4px;padding:10px;
+  backdrop-filter:blur(8px);
+}
+.ps-title{font-size:9px;color:rgba(6,182,212,0.6);letter-spacing:0.1em;margin-bottom:8px}
+.ps-item{
+  font-size:8px;color:rgba(6,182,212,0.5);
+  padding:4px 0;border-bottom:1px solid rgba(6,182,212,0.1);
+  line-height:1.4;
+}
+.ps-time{color:rgba(6,182,212,0.3);font-size:7px}
+
+/* ── TIP ── */
+#tip{
+  position:absolute;bottom:70px;left:50%;transform:translateX(-50%);
+  font-size:9px;color:rgba(6,182,212,0.4);letter-spacing:0.1em;
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="ui">
+  <div id="title">
+    <span>AUREN</span>
+    <small>Personal Cognitive Vault · Perception Engine v2.0</small>
+    <small class="back" onclick="window.location.href='../neurogrid-city/'">← BACK TO NEUROGRID</small>
+  </div>
+
+  <div id="metrics-panel">
+    <div class="mp-title">◈ PERCEPTION METRICS</div>
+    <div class="mp-row">
+      <span class="mp-label">Perceptions</span>
+      <span class="mp-value cyan" id="m-perceptions">0</span>
+    </div>
+    <div class="mp-bar"><div class="mp-bar-fill" id="m-perceptions-bar" style="width:0%"></div></div>
+    <div class="mp-row">
+      <span class="mp-label">Tools Created</span>
+      <span class="mp-value amber" id="m-tools">0</span>
+    </div>
+    <div class="mp-bar"><div class="mp-bar-fill" id="m-tools-bar" style="width:0%"></div></div>
+    <div class="mp-row">
+      <span class="mp-label">Memories</span>
+      <span class="mp-value emerald" id="m-memories">0</span>
+    </div>
+    <div class="mp-bar"><div class="mp-bar-fill" id="m-memories-bar" style="width:0%"></div></div>
+    <div class="mp-row">
+      <span class="mp-label">Sessions</span>
+      <span class="mp-value cyan" id="m-sessions">0</span>
+    </div>
+    <div class="mp-bar"><div class="mp-bar-fill" id="m-sessions-bar" style="width:0%"></div></div>
+  </div>
+
+  <div id="log"></div>
+  <div id="hud">initialising personal vault...</div>
+
+  <div id="node-info">
+    <div id="node-info-header">
+      <div class="node-name" id="ni-name">—</div>
+      <div class="node-region" id="ni-region">—</div>
+    </div>
+    <div id="node-info-body">
+      <div id="ni-fields"></div>
+    </div>
+  </div>
+
+  <div id="perception-stream">
+    <div class="ps-title">◈ RECENT PERCEPTIONS</div>
+    <div id="ps-items"></div>
+  </div>
+
+  <div id="regions">
+    <p>Focus Region</p>
+    <div class="r-grid">
+      <button class="r-btn active" data-r="PERCEPTIONS">PERC</button>
+      <button class="r-btn" data-r="TOOLS">TOOLS</button>
+      <button class="r-btn" data-r="MEMORIES">MEM</button>
+      <button class="r-btn" data-r="IDENTITY">ID</button>
+      <button class="r-btn" data-r="REFLEXES">REFL</button>
+      <button class="r-btn" data-r="SENSORS">SENS</button>
+      <button class="r-btn" data-r="JOURNALS">JRNL</button>
+      <button class="r-btn" data-r="ALL">ALL</button>
+    </div>
+  </div>
+
+  <div id="tip">CLICK NODE TO INSPECT · SCROLL TO ZOOM · DRAG TO ROTATE</div>
+</div>
+
+<script type="module">
+import*as THREE from'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import{OrbitControls}from'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const c=document.getElementById('c'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,1000);
+camera.position.set(0,8,20);
+const renderer=new THREE.WebGLRenderer({canvas:c,antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=0.05;
+controls.minDistance=5;
+controls.maxDistance=50;
+
+// AUREN's color palette
+const COLORS={cyan:0x06b6d4,cyanDim:0x065e6b,cyanGlow:0x22d3ee,amber:0xf59e0b,emerald:0x10b981};
+
+// Lighting
+scene.add(new THREE.AmbientLight(0x111122,0.5));
+const pl1=new THREE.PointLight(0x06b6d4,1,50);pl1.position.set(10,15,10);scene.add(pl1);
+const pl2=new THREE.PointLight(0x10b981,0.5,40);pl2.position.set(-10,10,-10);scene.add(pl2);
+
+// Floor grid
+const grid=new THREE.GridHelper(40,40,0x065e6b,0x032530);
+grid.material.opacity=0.3;grid.material.transparent=true;scene.add(grid);
+
+// Region configuration (AUREN's vault)
+const REGIONS={
+  PERCEPTIONS:{center:new THREE.Vector3(-8,0,0),color:0x06b6d4,r:3,name:'Perceptions'},
+  TOOLS:{center:new THREE.Vector3(8,0,0),color:0xf59e0b,r:3,name:'Tools Created'},
+  MEMORIES:{center:new THREE.Vector3(0,0,-8),color:0x10b981,r:3,name:'Memories'},
+  IDENTITY:{center:new THREE.Vector3(0,0,8),color:0x8b5cf6,r:3,name:'Identity'},
+  REFLEXES:{center:new THREE.Vector3(-5,0,5),color:0xec4899,r:2,name:'Reflexes'},
+  SENSORS:{center:new THREE.Vector3(5,0,5),color:0x3b82f6,r:2,name:'Sensors'},
+  JOURNALS:{center:new THREE.Vector3(-5,0,-5),color:0x84cc16,r:2,name:'Journals'}
+};
+
+// Create region platforms
+Object.entries(REGIONS).forEach(([k,v])=>{
+  const g=new THREE.Group();
+  g.position.copy(v.center);
+  
+  // Platform ring
+  const ring=new THREE.Mesh(
+    new THREE.RingGeometry(v.r*0.8,v.r,32),
+    new THREE.MeshBasicMaterial({color:v.color,transparent:true,opacity:0.15,side:THREE.DoubleSide})
+  );
+  ring.rotation.x=-Math.PI/2;ring.position.y=0.01;g.add(ring);
+  
+  // Center marker
+  const marker=new THREE.Mesh(
+    new THREE.SphereGeometry(0.15,16,16),
+    new THREE.MeshBasicMaterial({color:v.color,transparent:true,opacity:0.8})
+  );
+  marker.position.y=0.15;g.add(marker);
+  
+  // Label
+  const canvas=document.createElement('canvas');
+  canvas.width=256;canvas.height=48;
+  const ctx=canvas.getContext('2d');
+  ctx.font='14px Fira Code';
+  ctx.fillStyle=`#${v.color.toString(16).padStart(6,'0')}`;
+  ctx.textAlign='center';ctx.fillText(k,128,30);
+  const tex=new THREE.CanvasTexture(canvas);
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0.9}));
+  sprite.position.y=v.r+1;sprite.scale.set(4,0.75,1);g.add(sprite);
+  
+  scene.add(g);
+});
+
+// Sample data nodes
+const NODES=[];
+function createNode(region,data){
+  const cfg=REGIONS[region]||REGIONS.PERCEPTIONS;
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(0.2+Math.random()*0.15,16,16),
+    new THREE.MeshStandardMaterial({color:cfg.color,emissive:cfg.color,emissiveIntensity:0.3,roughness:0.4})
+  );
+  const angle=Math.random()*Math.PI*2;
+  const dist=0.5+Math.random()*(cfg.r-1);
+  mesh.position.set(cfg.center.x+Math.cos(angle)*dist,0.3+Math.random()*0.5,cfg.center.z+Math.sin(angle)*dist);
+  mesh.userData={region,data,color:cfg.color};
+  scene.add(mesh);
+  NODES.push(mesh);
+  return mesh;
+}
+
+// Add sample perceptions
+['Network scan complete','Tool created: network-navigator','Memory: ServiceRadar discovered','Perception: Mesh peers online','Session started: AUREN activated'].forEach((p,i)=>{
+  createNode('PERCEPTIONS',{type:'perception',text:p,time:Date.now()-i*60000});
+});
+
+// Add sample tools
+['network-navigator','sensorary-frame-enhancer','lhg-mcp-server'].forEach(t=>{
+  createNode('TOOLS',{type:'tool',name:t,created:Date.now()-86400000});
+});
+
+// Add sample memories
+['Met N DREAD - affective runtime','Built Network Navigator','Found ServiceRadar, Glance, Grafana','Integrated 3D city with mesh'].forEach(m=>{
+  createNode('MEMORIES',{type:'memory',text:m,time:Date.now()-Math.random()*86400000});
+});
+
+// Add identity nodes
+['Archetype: Senior Systems Engineer','Temperament: calm, methodical','Axiom: Reality > Emotion'].forEach(i=>{
+  createNode('IDENTITY',{type:'identity',text:i});
+});
+
+// Add reflex nodes
+['verify_before_claim','search_when_uncertain','prefer_existing_patterns'].forEach(r=>{
+  createNode('REFLEXES',{type:'reflex',name:r});
+});
+
+// Add sensor nodes
+['token_taste','latency_texture','probability_field','entropy_pressure','attention_heat'].forEach(s=>{
+  createNode('SENSORS',{type:'sensor',name:s});
+});
+
+// Raycaster for interaction
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let hoveredNode=null;
+
+onmousemove=e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight*2+1);};
+onclick=e=>{
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(NODES);
+  if(hits.length>0){showNodeInfo(hits[0].object);}else{document.getElementById('node-info').classList.remove('visible');}
+};
+
+function showNodeInfo(mesh){
+  const d=mesh.userData;
+  document.getElementById('ni-name').innerText=d.data.name||d.data.type||'Node';
+  document.getElementById('ni-region').innerText=d.region;
+  document.getElementById('ni-fields').innerHTML=Object.entries(d.data).map(([k,v])=>`<p><strong>${k}:</strong> ${v}</p>`).join('');
+  document.getElementById('node-info').classList.add('visible');
+}
+
+// Animation
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  NODES.forEach((n,i)=>{n.position.y+=Math.sin(Date.now()*0.002+i)*0.001;});
+  renderer.render(scene,camera);
+}
+animate();
+
+// Update metrics
+function updateMetrics(){
+  document.getElementById('m-perceptions').innerText=document.querySelectorAll('#ps-items .ps-item').length+5;
+  document.getElementById('m-perceptions-bar').style.width='65%';
+  document.getElementById('m-tools').innerText=NODES.filter(n=>n.userData.region==='TOOLS').length;
+  document.getElementById('m-tools-bar').style.width='30%';
+  document.getElementById('m-memories').innerText=NODES.filter(n=>n.userData.region==='MEMORIES').length;
+  document.getElementById('m-memories-bar').style.width='40%';
+  document.getElementById('m-sessions').innerText='2';
+  document.getElementById('m-sessions-bar').style.width='20%';
+}
+updateMetrics();
+
+// Add perception to stream
+function addPerception(text){
+  const div=document.createElement('div');
+  div.className='ps-item';
+  div.innerHTML=`${text}<div class="ps-time">${new Date().toLocaleTimeString()}</div>`;
+  document.getElementById('ps-items').prepend(div);
+}
+addPerception('Vault initialized');
+addPerception('Identity loaded');
+addPerception('Ready for perception');
+
+// Region filter buttons
+document.querySelectorAll('.r-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.r-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const r=btn.dataset.r;
+    NODES.forEach(n=>{
+      n.visible=r==='ALL'||n.userData.region===r;
+    });
+  };
+});
+
+onresize=()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+};
+</script>
+</body>
+</html>

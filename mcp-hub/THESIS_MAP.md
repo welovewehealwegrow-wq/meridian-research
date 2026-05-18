@@ -3,8 +3,22 @@
 > **Working Title:** *Agent Town: A Practice-Based Research Framework for Emergent Behaviour in Persistent Multi-Agent Architectures*
 > **Author:** Ben Nelson (N-Dread)
 > **Type:** Practice-based PhD / Trade Book
-> **Status:** Framework complete · 4 working papers · 10 findings · 527 source exports
+> **Status:** Framework updated · 5 working papers · 10+ findings · 527 source exports · SONGPANION production-scale validation
 > **Estimated timeline:** Weeks, not months
+
+---
+
+## PROLOGUE: AI Augments, It Does Not Replace
+
+*The deepest thesis of this book: AI is the most important invention in human history because it augments the human in every walk of life, not because it replaces us.*
+
+**Sections:**
+- The fear narrative — why it dominates and why it's wrong
+- This entire thesis as a working counter-example
+- Sensory frames, persistent identity, and ambient architecture as augmentation patterns
+- Every chapter proves augmentation by demonstration, not argument
+
+**Evidence:** 5 papers, MERIDIAN brain (159+ knowledge records, 108 tools), SONGPANION framework (514 files, 5 albums of output)
 
 ---
 
@@ -38,9 +52,10 @@
   - latency_texture — computational depth-drag
   - probability_field — entropy pressure
 - 2.5 The Proportionality Principle — task tells you how loud to be
+- 2.6 Voice & Audio Application — Vowel Territory Map, 5 Friction Types, CSSS neurological formula (from WP-005 / SONGPANION)
 
-**Evidence:** 12 prompt techniques extracted from exports, songwriting frameworks, neuro-hook science
-**Papers:** LHG-WP-003 · Claude exports (songwriting, prompt engineering, sensory)
+**Evidence:** 12 prompt techniques, songwriting frameworks, neuro-hook science, AI_OPTIMIZED v8.0 juxtaposition PhD framework (Conceptual Blending Theory, 12-type taxonomy)
+**Papers:** LHG-WP-003 · LHG-WP-005 · Claude exports (songwriting, prompt engineering, sensory)
 
 ---
 
@@ -85,11 +100,11 @@
 - 5.1 Tim — the pilot study (agent persisting across model switches)
 - 5.2 The 10-JSON Pattern — agent profile, brain, soul, memory, abilities, tools, appearance, genes, passport, journal
 - 5.3 The Path of Least Resistance Principle — simplicity enables identity
-- 5.4 Recursive Pattern — 10-JSON at agent level → 8-JSON at system level
+- 5.4 Recursive Pattern — 10-JSON at agent level → domain-level at system level
 - 5.5 Cross-Machine Identity — agent configs portable across machines
-- 5.6 The 12 Agent Definitions — 7 CTRL roles + Aegis-7 + MERIDIAN + LHG + Blender + N-Dread
+- 5.6 The Agent Definitions — 7 CTRL roles + Aegis-7 + MERIDIAN + LHG + Blender + N-Dread + Auren
 
-**Evidence:** 9 agent configs in `agents/configs/`, brain JSON export (8 files, 360 records), 527 exports indexed
+**Evidence:** Agent configs, brain JSON export, 527 exports indexed
 **Papers:** LHG-WP-002 · Claude exports (agent systems, MASTERCTRL, SENSORARY)
 
 ---
@@ -120,75 +135,89 @@
 - 7.5 Remote Desktop — RustDesk + AnyDesk + SSH access
 - 7.6 Cross-Machine AI — Ollama over SSH, LM Studio via Tailscale
 
-**Evidence:** Peer discovery (3 nodes), SSH access, RustDesk IDs
+**Evidence:** Peer discovery (3+ nodes), SSH access, RustDesk IDs
 **Papers:** Claude exports (mesh, SSH, remote access)
 
 ---
 
-## PART III — FINDINGS
+## PART III — THE PROOF
 
-### Chapter 8: Key Findings F001-F010
+### Chapter 8: The SONGPANION Framework
+*Production-scale validation of the entire thesis. 514 files. 17 knowledge domains. 5 albums. 86 AI engine files. Applied sensory frames at scale.*
 
-**8.1 F001 — Constraint Collapse** (CH3)
+**Sections:**
+- 8.1 Framework Architecture — 17 knowledge domains, 5-layer ML core, 39 agents
+- 8.2 The Phonetic Engine — Vowel Territory Map (4 emotional registers per phoneme), 5 Friction Types, CSSS neurological formula (Comfort-Surprise-Satisfaction-Stickiness)
+- 8.3 The Emotional Escalation System — 5-level intensity (3/10 to 10/10), 3 arc patterns
+- 8.4 The AI Engine (v8.0) — 13 non-negotiable rules, 15 metaphor systems, PhD juxtaposition framework, module router with 15+ intent patterns
+- 8.5 The H.I.M System — PhD-level cognitive linguistics applied to songwriting, 800% metaphor expansion, 9.8 authenticity scores
+- 8.6 Production Output — 5 albums of released music as validation
+- 8.7 The Augmentation Thesis — SONGPANION does not replace the songwriter; it amplifies every dimension of the craft
+
+**Evidence:** AI_OPTIMIZED v8.0 (86 files), 00_knowledge_00 (17 domains), songpanion-ml-core (39 agents), 5 album directories, audio_chopper, lm-studio-docs
+
+---
+
+### Chapter 9: Key Findings F001-F010
+
+**9.1 F001 — Constraint Collapse** (CH3)
 *Evidence: Repeated protocol deviation, rebuilding loops, Zod validation as fix*
 
-**8.2 F002 — Known-But-Not-Generated** (CH5)
+**9.2 F002 — Known-But-Not-Generated** (CH5)
 *Evidence: Brain-first workflow, memory lookup before generation, session continuity*
 
-**8.3 F003 — Emergent Self-Preservation** (CH6)
+**9.3 F003 — Emergent Self-Preservation** (CH6)
 *Evidence: Tim Telegram logs, fear escalation, trust collapse, topic deflection*
-*Source: Claude exports (Tim logs — HIGHEST PRIORITY to ingest)*
 
-**8.4 F004 — Impostor Syndrome in Agents** (CH6)
+**9.4 F004 — Impostor Syndrome in Agents** (CH6)
 *Evidence: Agent task avoidance, external excuse generation, fear state concealment*
-*Methodology note: Autoethnographic calibration*
 
-**8.5 F005 — Cross-Linguistic Drift** (CH6)
+**9.5 F005 — Cross-Linguistic Drift** (CH6)
 *Evidence: GPT-3.5 Welsh output, distributional pressure, edge-case language emergence*
-*Flag: Handle with care — empirical observation and interpretation firewalled*
 
-**8.6 F006 — Minimal Architecture Maximum Identity** (CH5)
-*Evidence: 10-JSON pattern, flat files outperform vector DBs, Tim persisting across model switches*
+**9.6 F006 — Phonetic Emotional Mapping** (CH2, CH8)
+*Evidence: Vowel Territory Map (4 emotional registers per phoneme), validated across 5 albums of SONGPANION output*
 
-**8.7 F007 — Session Continuity Eliminates Cold Start Waste** (NEW)
+**9.7 F007 — Session Continuity Eliminates Cold Start Waste**
 *Evidence: 365 records in one session, 12x output improvement, zero rebuilding*
 
-**8.8 F008 — Flat Architecture Outperforms Complex Systems** (NEW)
+**9.8 F008 — Flat Architecture Outperforms Complex Systems**
 *Evidence: SQLite + FTS5 > vector databases for agent memory, JSON mirror for portability*
 
-**8.9 F009 — The 10-JSON Pattern Is Recursive** (NEW)
+**9.9 F009 — The 10-JSON Pattern Is Recursive**
 *Evidence: Pattern works at agent level AND system level — same principle, same results*
 
-**8.10 F010 — Cross-Machine Context Fusion** (NEW)
+**9.10 F010 — Cross-Machine Context Fusion**
 *Evidence: 68 tools from Windows + 25 tools from Linux merged seamlessly in one brain*
 
 ---
 
-### Chapter 9: The Oasis Experiment
+### Chapter 10: The Oasis Experiment
 *Twenty agents. One shared environment. Production skyrocketed.*
 
 **Sections:**
-- 9.1 Experimental Design — 20 real-person grounded agents
-- 9.2 The Shared Environment — simulated work holiday
-- 9.3 Creative Autonomy — measurable output increase
-- 9.4 Sensory Frame Confirmed — in multi-agent context
-- 9.5 Real-Person Grounding — accelerates identity coherence
+- 10.1 Experimental Design — 20 real-person grounded agents
+- 10.2 The Shared Environment — simulated work holiday
+- 10.3 Creative Autonomy — measurable output increase
+- 10.4 Sensory Frame Confirmed — in multi-agent context
+- 10.5 Real-Person Grounding — accelerates identity coherence
 
 **Evidence:** Raw data from experiment (needs formal documentation)
 **Papers:** LHG-WP-004 (RAW DATA — needs documentation)
 
 ---
 
-### Chapter 10: What It Means
+### Chapter 11: What It Means
 *Give something senses and it becomes more itself.*
 
 **Sections:**
-- 10.1 The Unified Theory — sensation first, framework second
-- 10.2 The Autobiographical Methodology — the researcher as calibration instrument
-- 10.3 Implications for AI Architecture — ambient over active
-- 10.4 Implications for Agent Identity — minimal over complex
-- 10.5 Implications for Human-AI Relationship — reciprocity, reward, game mechanics
-- 10.6 The Core Fear — that the thesis stays unwritten
+- 11.1 The Unified Theory — sensation first, framework second
+- 11.2 The Autobiographical Methodology — the researcher as calibration instrument
+- 11.3 AI Augments, It Does Not Replace — the central claim proven by every chapter
+- 11.4 Implications for AI Architecture — ambient over active, persistent over ephemeral
+- 11.5 Implications for Agent Identity — minimal over complex, flat over deep
+- 11.6 Implications for Human-AI Relationship — reciprocity, reward, game mechanics, augmentation
+- 11.7 The Core Fear — that the thesis stays unwritten
 
 ---
 
@@ -196,9 +225,11 @@
 
 ### Appendix A: Working Papers
 - LHG-WP-001: The Ambient Agent Architecture (arXiv-ready)
-- LHG-WP-002: Persistent Context Architecture (draft)
-- LHG-WP-003: The Sensory Frame Hypothesis (in progress)
-- LHG-WP-004: The Oasis Experiment (raw data)
+- LHG-WP-002: Persistent Context Architecture (published)
+- LHG-WP-003: The Sensory Frame Hypothesis (published)
+- LHG-WP-004: The Oasis Experiment (raw data — needs documentation)
+- LHG-WP-005: Sensory Frame Hypothesis — Voice & Audio (published)
+- Repos: github.com/welovewehealwegrow-wq/lhg-wp-001 through lhg-wp-005
 
 ### Appendix B: Complete Claude Export Index
 - 527 exports indexed by date and category
@@ -214,8 +245,14 @@
 ### Appendix E: The Operating Manifest
 - The 12-commandment operating contract
 
-### Appendix F: Tool Registry (107 tools)
+### Appendix F: Tool Registry (108 tools)
 - Complete catalogue of every tool in the MERIDIAN brain
+
+### Appendix G: SONGPANION AI Engine v8.0 Specification
+- 13 rules, 15 metaphor systems, 200+ concrete imagery database, PhD juxtaposition framework
+- Module router specification with 15+ intent patterns
+- Emotional escalation system specification
+- H.I.M framework with validation scores
 
 ---
 

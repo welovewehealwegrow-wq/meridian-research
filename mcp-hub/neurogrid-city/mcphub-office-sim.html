@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP-HUB Office Sim</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0c0c14;color:#e0e0f0;font-family:'Courier New',monospace;overflow:hidden;user-select:none;}
+canvas{display:block;}
+#wrap{position:fixed;inset:0;}
+
+/* ── TOP BAR ── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:40px;z-index:60;
+  background:rgba(10,10,22,0.97);border-bottom:1px solid #ffffff0f;
+  display:flex;align-items:center;gap:10px;padding:0 14px;
+}
+#topbar h1{font-size:12px;color:#818cf8;letter-spacing:3px;}
+.mode-btn{
+  border:1px solid #ffffff1a;background:transparent;color:#888;
+  padding:4px 12px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:1px;
+  transition:all 0.2s;
+}
+.mode-btn.active{background:rgba(129,140,248,0.15);border-color:#818cf888;color:#818cf8;}
+.mode-btn.auto-active{background:rgba(74,222,128,0.12);border-color:#4ade8066;color:#4ade80;}
+#brain-stats{margin-left:auto;display:flex;gap:14px;font-size:9px;color:#ffffff33;}
+.bstat{display:flex;align-items:center;gap:4px;}
+.bstat-val{color:#818cf8;}
+.bstat-val.green{color:#4ade80;}
+.bstat-val.amber{color:#fbbf24;}
+#conn-dot{width:6px;height:6px;border-radius:50%;background:#f43f5e;animation:blink 2s infinite;}
+#conn-dot.on{background:#4ade80;animation:none;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* ── LEFT PANEL ── */
+#left-panel{
+  position:fixed;left:0;top:40px;bottom:200px;width:240px;z-index:40;
+  background:rgba(8,8,18,0.96);border-right:1px solid #ffffff08;
+  overflow-y:auto;padding:8px;
+}
+#left-panel::-webkit-scrollbar{width:3px;}
+#left-panel::-webkit-scrollbar-thumb{background:#818cf822;}
+.phdr{font-size:8px;color:#818cf8;letter-spacing:2px;padding:4px 0 6px;border-bottom:1px solid #ffffff08;margin-bottom:6px;}
+
+/* Agent cards */
+.ac{background:rgba(255,255,255,0.025);border:1px solid #ffffff08;border-radius:6px;padding:7px;margin-bottom:5px;cursor:pointer;transition:all 0.2s;}
+.ac:hover,.ac.sel{border-color:#818cf855;background:rgba(129,140,248,0.07);}
+.ac .an{font-size:10px;font-weight:bold;margin-bottom:1px;}
+.ac .ar{font-size:8px;opacity:0.45;margin-bottom:5px;}
+.ac .atask{font-size:8px;color:#fbbf24;margin-bottom:4px;min-height:10px;}
+.mini-bar{display:flex;gap:3px;margin-bottom:2px;align-items:center;}
+.mini-label{font-size:7px;color:#666;width:36px;}
+.mini-track{flex:1;height:2px;background:#ffffff08;border-radius:1px;overflow:hidden;}
+.mini-fill{height:100%;border-radius:1px;transition:width 0.6s;}
+.tf{background:linear-gradient(90deg,#22d3ee,#06b6d4);}
+.sf{background:linear-gradient(90deg,#f43f5e,#e11d48);}
+.nf{background:linear-gradient(90deg,#818cf8,#6366f1);}
+.mini-val{font-size:7px;color:#555;width:18px;text-align:right;}
+.status-dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:4px;}
+.dot-idle{background:#555;}
+.dot-busy{background:#fbbf24;}
+.dot-done{background:#4ade80;}
+.dot-err{background:#f43f5e;}
+
+/* ── RIGHT PANEL ── */
+#right-panel{
+  position:fixed;right:0;top:40px;bottom:200px;width:260px;z-index:40;
+  background:rgba(8,8,18,0.96);border-left:1px solid #ffffff08;
+  overflow-y:auto;padding:8px;
+}
+#right-panel::-webkit-scrollbar{width:3px;}
+#right-panel::-webkit-scrollbar-thumb{background:#818cf822;}
+
+/* Tool/task cards */
+.tc{background:rgba(255,255,255,0.02);border:1px solid #ffffff08;border-radius:5px;padding:7px;margin-bottom:5px;}
+.tc .ttl{font-size:9px;color:#818cf8;margin-bottom:3px;}
+.tc .tst{font-size:8px;opacity:0.5;margin-bottom:3px;}
+.tprog{width:100%;height:2px;background:#ffffff08;border-radius:1px;margin:4px 0;}
+.tprog-f{height:100%;border-radius:1px;background:linear-gradient(90deg,#818cf8,#6366f1);transition:width 0.8s;}
+.tlog{font-size:7px;color:#ffffff22;line-height:1.6;max-height:60px;overflow:hidden;}
+.tool-chip{font-size:7px;background:rgba(251,191,36,0.1);border:1px solid #fbbf2422;color:#fbbf24;padding:1px 5px;border-radius:3px;display:inline-block;margin:1px;}
+.blackboard-card{background:rgba(129,140,248,0.04);border:1px solid #818cf822;border-radius:5px;padding:8px;margin-bottom:5px;}
+.bb-key{font-size:8px;color:#818cf8;margin-bottom:2px;}
+.bb-val{font-size:9px;opacity:0.7;line-height:1.5;}
+.bb-path{font-size:7px;color:#ffffff22;margin-top:2px;font-style:italic;}
+
+/* ── BOTTOM TERMINAL ── */
+#terminal{
+  position:fixed;bottom:0;left:240px;right:260px;height:200px;z-index:50;
+  background:rgba(6,6,16,0.98);border-top:1px solid #ffffff0a;
+  display:flex;flex-direction:column;
+}
+#term-tabs{display:flex;border-bottom:1px solid #ffffff08;padding:0 10px;gap:0;}
+.ttab{font-size:9px;padding:6px 12px;cursor:pointer;color:#ffffff33;border-bottom:2px solid transparent;transition:all 0.2s;letter-spacing:1px;}
+.ttab.act{color:#818cf8;border-color:#818cf8;}
+#term-log{flex:1;overflow-y:auto;padding:6px 12px;font-size:10px;line-height:1.7;}
+#term-log::-webkit-scrollbar{width:3px;}
+#term-log::-webkit-scrollbar-thumb{background:#818cf822;}
+.tl{animation:fadeIn 0.2s;}
+.tl .tw{font-weight:bold;margin-right:5px;}
+.tl.sys .tw{color:#6366f1;}
+.tl.brain .tw{color:#818cf8;}
+.tl.agent .tw{}
+.tl.user .tw{color:#fbbf24;}
+.tl.tool .tw{color:#22d3ee;}
+.tl.err .tw{color:#f43f5e;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(2px)}to{opacity:1}}
+#cmd-row{display:flex;gap:6px;padding:6px 10px;border-top:1px solid #ffffff08;}
+#cmd-in{
+  flex:1;background:rgba(255,255,255,0.04);border:1px solid #ffffff11;
+  color:#e0e0f0;padding:5px 10px;border-radius:4px;font-family:inherit;font-size:11px;outline:none;
+}
+#cmd-in:focus{border-color:#818cf855;}
+#cmd-in::placeholder{color:#ffffff1a;}
+#cmd-send{background:rgba(129,140,248,0.2);border:1px solid #818cf844;color:#818cf8;padding:5px 14px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:1px;}
+#cmd-send:hover{background:rgba(129,140,248,0.3);}
+#cmd-send:disabled{opacity:0.3;cursor:not-allowed;}
+#mode-indicator{font-size:9px;color:#ffffff22;padding:0 10px 4px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+
+<!-- Top bar -->
+<div id="topbar">
+  <h1>⬡ MCP-HUB</h1>
+  <button class="mode-btn active" id="btn-passive" onclick="setMode('passive')">📡 PASSIVE · DISPLAY</button>
+  <div id="brain-stats">
+    <div class="bstat">TOOLS <span class="bstat-val" id="bs-tools">0</span></div>
+    <div class="bstat">TASKS <span class="bstat-val amber" id="bs-tasks">0</span></div>
+    <div class="bstat">SYNC <span class="bstat-val green" id="bs-sync">JSON+DB</span></div>
+    <div class="bstat"><div id="conn-dot"></div> <span id="conn-label">OFFLINE</span></div>
+  </div>
+</div>
+
+<!-- Left: agents -->
+<div id="left-panel">
+  <div class="phdr">🧬 AGENT ROSTER</div>
+  <div id="agent-cards"></div>
+</div>
+
+<!-- Right: tasks + blackboard -->
+<div id="right-panel">
+  <div class="phdr" id="rp-hdr">📋 BLACKBOARD</div>
+  <div id="right-content"></div>
+</div>
+
+<!-- Canvas -->
+<canvas id="c"></canvas>
+
+<!-- Terminal -->
+<div id="terminal">
+  <div id="term-tabs">
+    <div class="ttab act" onclick="switchTab('log')" id="tab-log">BRAIN LOG</div>
+    <div class="ttab" onclick="switchTab('mcp')" id="tab-mcp">MCP TRACE</div>
+    <div class="ttab" onclick="switchTab('vault')" id="tab-vault">VAULT MAP</div>
+    <div class="ttab" onclick="switchTab('ssh')" id="tab-ssh">SSH BRIDGE</div>
+  </div>
+  <div id="term-log"></div>
+  <div id="mode-indicator" id="mode-ind">MODE: AAA · BLACKBOARD REFLECTION</div>
+  <div id="cmd-row">
+    <input id="cmd-in" placeholder="Assign task, query brain, or talk to swarm…" />
+    <button id="cmd-send" onclick="sendCmd()">EXECUTE</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════════════════════
+const W = () => window.innerWidth, H = () => window.innerHeight;
+const CANVAS_H = () => H() - 40 - 200;
+const CANVAS_W = () => W() - 240 - 260;
+const SPEED = 0.038;
+const TALK_R = 5.5;
+const BRIDGE_URL = 'http://localhost:8081/api';
+const POLL_INTERVAL = 12000;
+
+// ════════════════════════════════════════════════════════
+// BRAIN STATE (live bridge polling - passive display mode)
+// ════════════════════════════════════════════════════════
+const BRAIN = {
+  mode: 'passive', // passive display mode - read only
+  connected: false,
+  tools: [],
+  tasks: [],
+  blackboard: {},
+  devlog: [],
+  decisions: [],
+  inbox: [],
+  currentFocus: null,
+  sshHost: null,
+  localModel: null,
+  toolIdCtr: 0,
+  taskIdCtr: 0,
+  lastPoll: null,
+
+  async fetchBrainData(){
+    try{
+      const [statusRes, toolsRes] = await Promise.all([
+        fetch(BRIDGE_URL+'/brain-status'),
+        fetch(BRIDGE_URL+'/tools')
+      ]);
+      const status = await statusRes.json();
+      const toolsData = await toolsRes.json();
+      
+      this.connected = true;
+      this.tools = toolsData.tools || [];
+      this.stats = status.stats;
+      this.domain_counts = status.domain_counts;
+      this.domains = status.domains;
+      this.currentFocus = status.current_focus;
+      
+      updateConnDot();
+      updateBrainStats();
+      return true;
+    }catch(e){
+      console.log('Bridge poll failed:',e.message);
+      this.connected = false;
+      updateConnDot();
+      return false;
+    }
+  },
+
+  async fetchDevlog(){
+    try{
+      const res = await fetch(BRIDGE_URL+'/registry/devlog');
+      const data = await res.json();
+      this.devlog = data.entries?.slice(-10).reverse() || [];
+      renderVaultTab();
+    }catch(e){ console.log('Devlog fetch failed'); }
+  },
+
+  async fetchDecisions(){
+    try{
+      const res = await fetch(BRIDGE_URL+'/registry/decisions');
+      const data = await res.json();
+      this.decisions = data.decisions || [];
+    }catch(e){ console.log('Decisions fetch failed'); }
+  },
+
+  // Passive display - no writes
+  get_catalogue(){ return { categories: this.stats?.categories || [], total_tools: this.tools.length }; },
+  find_memory(query){ return this.tools.filter(t=>t.name.includes(query)||t.description.includes(query)||(t.tags&&t.tags.includes(query))); },
+  execute_tool(t){ console.log('Passive mode - no writes allowed'); return null; },
+  capture_memory(item){ console.log('Passive mode - no writes allowed'); return null; },
+  get_brain_status(){ return { tools:this.tools.length, focus:this.currentFocus, mode:this.mode, connected:this.connected }; },
+
+  // === AMBIENT AGENT SYSTEM ===
+  ambientInsights: [],
+  lastAnalysis: null,
+
+  runOasisAnalysis(){
+    // Multi-perspective validation (Oasis Experiment)
+    // 3 perspectives: Critical Analyzer, Structural Organizer, Synthesizer
+    
+    const insights = [];
+    const toolCount = this.tools.length;
+    const knowledgeCount = this.domain_counts?.knowledge || 0;
+    const devlogCount = this.domain_counts?.devlog || 0;
+    
+    // Perspective 1: Critical Analyzer - look for issues/patterns
+    if(toolCount > 100){
+      insights.push({type:'critical', text:`Tool registry growing: ${toolCount} tools. Consider consolidation.`});
+    }
+    if(this.currentFocus?.focus?.title?.includes('complete')){
+      insights.push({type:'critical', text:'Focus shows "complete" - may need new focus set.'});
+    }
+    
+    // Perspective 2: Structural Organizer - patterns/gaps
+    const categories = this.stats?.categories || [];
+    const lowCats = categories.filter(c=>c.count < 3).map(c=>c.name);
+    if(lowCats.length > 0){
+      insights.push({type:'structural', text:`Low-count categories: ${lowCats.join(', ')}`});
+    }
+    if(devlogCount > 80 && devlogCount < 85){
+      insights.push({type:'structural', text:'Devlog approaching milestone (85 entries)'});
+    }
+    
+    // Perspective 3: Synthesizer - connections/opportunities
+    const toolNames = this.tools.map(t=>t.name);
+    const hasTCRTE = toolNames.some(n=>n.includes('tcrte'));
+    const hasSongpanion = toolNames.some(n=>n.includes('songpanion'));
+    if(hasTCRTE && hasSongpanion){
+      insights.push({type:'synth', text:'TCRTE + SONGPANION connection: Consider prompt-based lyric tool'});
+    }
+    if(knowledgeCount > 130){
+      insights.push({type:'synth', text:'Knowledge base robust (130+). Good for RAG context.'});
+    }
+    
+    this.ambientInsights = insights;
+    this.lastAnalysis = new Date().toISOString();
+    return insights;
+  },
+};
+  get_current_focus(){ return this.currentFocus||{note:'No active focus set'}; },
+  save_devlog_entry(e){ console.log('Passive mode - no writes allowed'); return null; },
+  set_blackboard(key,val){ this.blackboard[key]=val; },
+};
+
+let pollTimer = null;
+
+// ════════════════════════════════════════════════════════
+// AGENT DEFINITIONS
+// ════════════════════════════════════════════════════════
+const AGENT_DEFS = [
+  {name:'NEXUS-0',  role:'Brain Orchestrator', emoji:'🧠', col:0x818cf8, domain:'core',       tools:['get_brain_status','get_current_focus','find_memory'], quirk:'always checks the brain before acting'},
+  {name:'BLAKE',    role:'Tool Crystalliser',  emoji:'⚡', col:0xfbbf24, domain:'execution',   tools:['execute_tool','find_memory'], quirk:'saves everything the moment it works'},
+  {name:'CHLOE',    role:'Memory Custodian',   emoji:'💾', col:0x22d3ee, domain:'memory',      tools:['capture_memory','find_memory','save_devlog_entry'], quirk:'never lets context die'},
+  {name:'ADAM',     role:'Protocol Enforcer',  emoji:'🛡️', col:0x4ade80, domain:'governance', tools:['get_catalogue','find_memory'], quirk:'checks if it exists before building'},
+  {name:'VERA',     role:'Vault Cartographer', emoji:'🗺️', col:0xa78bfa, domain:'vaultmap',   tools:['get_brain_status','find_memory'], quirk:'maps everything to its domain'},
+  {name:'FLUX',     role:'SSH Bridge Agent',   emoji:'🔌', col:0xf472b6, domain:'infra',       tools:['ssh_exec','ssh_tunnel'], quirk:'routes everything through the bridge'},
+];
+
+// ════════════════════════════════════════════════════════
+// THREE.JS OFFICE
+// ════════════════════════════════════════════════════════
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c0c18);
+scene.fog = new THREE.FogExp2(0x0c0c18, 0.042);
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+camera.position.set(0,20,22); camera.lookAt(0,0,0);
+
+function resizeRenderer(){
+  const cw=CANVAS_W(), ch=CANVAS_H();
+  canvas.style.position='fixed';
+  canvas.style.left='240px'; canvas.style.top='40px';
+  canvas.style.width=cw+'px'; canvas.style.height=ch+'px';
+  renderer.setSize(cw, ch, false);
+  camera.aspect = cw/ch;
+  camera.updateProjectionMatrix();
+}
+resizeRenderer();
+
+// Lights
+scene.add(new THREE.AmbientLight(0x1a1a2e, 2));
+const dir = new THREE.DirectionalLight(0xffffff, 0.5);
+dir.position.set(8,18,8); dir.castShadow=true; scene.add(dir);
+const pl1 = new THREE.PointLight(0x818cf8, 2, 28); pl1.position.set(-10,4,-10); scene.add(pl1);
+const pl2 = new THREE.PointLight(0x4ade80, 1.5, 22); pl2.position.set(10,4,10); scene.add(pl2);
+
+// Floor
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(36,36,18,18), new THREE.MeshStandardMaterial({color:0x0d0d1e,roughness:0.9}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+scene.add(new THREE.GridHelper(36,18,0x818cf80d,0x818cf808));
+
+// Desks
+function mkDesk(x,z,rot,col){
+  const g=new THREE.Group();
+  const top=new THREE.Mesh(new THREE.BoxGeometry(2.5,0.08,1.2),new THREE.MeshStandardMaterial({color:0x1a1a2e,roughness:0.5,metalness:0.4}));
+  top.position.y=0.7; g.add(top);
+  // Monitor
+  const screen=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.5,0.04),new THREE.MeshStandardMaterial({color:0x000010,roughness:0.1,metalness:0.8,emissive:col,emissiveIntensity:0.3}));
+  screen.position.set(0,1.05,0); g.add(screen);
+  const stand=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.25,0.04),new THREE.MeshStandardMaterial({color:0x2a2a3a}));
+  stand.position.set(0,0.86,0); g.add(stand);
+  // Chair
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.04,0.5),new THREE.MeshStandardMaterial({color:0x1e1e2e}));
+  seat.position.set(0,0.48,0.8); g.add(seat);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.04),new THREE.MeshStandardMaterial({color:0x1e1e2e}));
+  back.position.set(0,0.72,1.02); g.add(back);
+  // Desk light
+  const dl=new THREE.PointLight(col,0.8,3.5); dl.position.set(0,1.2,0); g.add(dl); g.userData.deskLight=dl;
+  g.position.set(x,0,z); g.rotation.y=rot; scene.add(g); return g;
+}
+
+// Central blackboard
+const bbGeo=new THREE.BoxGeometry(4,2.5,0.08);
+const bbMat=new THREE.MeshStandardMaterial({color:0x0d1a0d,roughness:0.9,metalness:0.1,emissive:0x0d2a0d,emissiveIntensity:0.3});
+const bbMesh=new THREE.Mesh(bbGeo,bbMat); bbMesh.position.set(0,1.6,-8); scene.add(bbMesh);
+const bbFrame=new THREE.Mesh(new THREE.BoxGeometry(4.2,2.7,0.04),new THREE.MeshStandardMaterial({color:0x2a3a2a,roughness:0.6}));
+bbFrame.position.set(0,1.6,-8.06); scene.add(bbFrame);
+const bbLight=new THREE.PointLight(0x4ade80,1.5,8); bbLight.position.set(0,3,-7); scene.add(bbLight);
+
+// Server rack
+function mkRack(x,z){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.6,2,0.5),new THREE.MeshStandardMaterial({color:0x111120,roughness:0.3,metalness:0.8}));
+  body.position.y=1; g.add(body);
+  for(let i=0;i<8;i++){
+    const row=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.06,0.06),new THREE.MeshStandardMaterial({color:Math.random()<0.5?0x818cf8:0x4ade80,emissive:Math.random()<0.5?0x818cf8:0x4ade80,emissiveIntensity:0.8}));
+    row.position.set(0,0.25+i*0.22,0.18); g.add(row);
+  }
+  g.position.set(x,0,z); scene.add(g); return g;
+}
+mkRack(-14,-8); mkRack(-14,-5); mkRack(14,-8);
+
+// Plants
+function mkPlant(x,z){
+  const g=new THREE.Group();
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.18,0.3,8),new THREE.MeshStandardMaterial({color:0x3a2010}));
+  pot.position.y=0.15; g.add(pot);
+  const leaves=new THREE.Mesh(new THREE.SphereGeometry(0.4,6,5),new THREE.MeshStandardMaterial({color:0x1a4a1a,roughness:0.8}));
+  leaves.position.y=0.7; leaves.scale.y=1.2; g.add(leaves);
+  g.position.set(x,0,z); scene.add(g);
+}
+mkPlant(-15,12); mkPlant(15,12); mkPlant(0,14);
+
+// ════════════════════════════════════════════════════════
+// AGENT MESHES
+// ════════════════════════════════════════════════════════
+function buildAgentMesh(col){
+  const g=new THREE.Group();
+  const bm=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.55});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.26,0.88,8),bm(col)); body.position.y=0.6; body.castShadow=true; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),bm(0xffe0b8)); head.position.y=1.26; head.castShadow=true; g.add(head);
+  const em=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:3});
+  [-0.08,0.08].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(0.035,6,4),em); e.position.set(x,1.28,0.22); g.add(e);});
+  const am=bm(col);
+  [-0.3,0.3].forEach((x,i)=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.52,6),am); a.position.set(x,0.7,0); a.rotation.z=(i?-1:1)*0.22; g.add(a);});
+  const lm=bm(0x14142a);
+  [-0.13,0.13].forEach(x=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.52,6),lm); l.position.set(x,0.1,0); g.add(l);});
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.33,0.42,18),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.28,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2; ring.position.y=0.04; g.add(ring);
+  g.userData.ringMat=ring.material;
+  const al=new THREE.PointLight(col,1,4.5); al.position.y=0.8; g.add(al); g.userData.al=al;
+  // Emoji canvas label
+  const lc=document.createElement('canvas'); lc.width=64; lc.height=64;
+  const lt=new THREE.CanvasTexture(lc);
+  const lmesh=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.85),new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));
+  lmesh.position.y=2.0; g.add(lmesh);
+  g.userData.lc=lc; g.userData.lt=lt; g.userData.lmesh=lmesh;
+  return g;
+}
+
+function setEmoji(ag,emoji){
+  const ctx=ag.mesh.userData.lc.getContext('2d');
+  ctx.clearRect(0,0,64,64); ctx.font='34px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(emoji,32,32); ag.mesh.userData.lt.needsUpdate=true;
+}
+
+// Build desks & agents
+const DESK_POSITIONS = [[-6,-3,0],[6,-3,Math.PI],[0,-3,Math.PI/4],[-6,4,0],[6,4,Math.PI],[0,5,-Math.PI/4]];
+const agents = AGENT_DEFS.map((def,i)=>{
+  const dp=DESK_POSITIONS[i]||[0,0,0];
+  const desk=mkDesk(dp[0],dp[1],dp[2],def.col);
+  const mesh=buildAgentMesh(def.col);
+  const spawnX=dp[0]+(Math.random()-0.5)*2;
+  const spawnZ=dp[1]+(Math.random()-0.5)*2;
+  mesh.position.set(spawnX,0,spawnZ); scene.add(mesh);
+  const ag={...def, mesh, desk, homeX:dp[0], homeZ:dp[1],
+    target:new THREE.Vector3(spawnX,0,spawnZ),
+    moveTimer:1+Math.random()*3, talkTimer:3000+Math.random()*4000,
+    talking:false, stats:{trust:60+Math.random()*40,stress:10+Math.random()*40,sync:50+Math.random()*50},
+    currentTask:null, statusState:'idle', brainCalls:0};
+  setEmoji(ag,def.emoji);
+  createAgentCard(ag);
+  return ag;
+});
+
+// ════════════════════════════════════════════════════════
+// MODE SYSTEM
+// ════════════════════════════════════════════════════════
+let currentMode = 'aaa';
+let currentTab = 'log';
+
+function setMode(m){
+  currentMode = m; BRAIN.mode = m;
+  document.getElementById('btn-passive').className='mode-btn'+(m=='passive'?' active':'');
+  document.getElementById('mode-indicator').textContent='MODE: 📡 PASSIVE · BRAIN DISPLAY — Live mirror of MCP-HUB';
+  document.getElementById('rp-hdr').textContent='🧠 LIVE BRAIN STATE';
+  renderRightPanel();
+  if(m=='passive'){
+    tlog('SYS','SYSTEM','📡 PASSIVE mode active. Polling brain bridge every 12s.');
+    tlog('SYS','SYSTEM','Displaying: tools, devlog, decisions, focus. Read-only.');
+    startBrainPoll();
+  } else {
+    stopBrainPoll();
+  }
+}
+
+function simulateLocalLLMConnect(){
+  setTimeout(()=>{ BRAIN.localModel='ollama:phi3:mini'; tlog('SYS','SYSTEM','Local model detected: '+BRAIN.localModel); BRAIN.connected=true; updateConnDot(); },1200);
+}
+
+function startBrainPoll(){
+  if(pollTimer) clearInterval(pollTimer);
+  pollBrain();
+  pollTimer = setInterval(pollBrain, POLL_INTERVAL);
+}
+
+function stopBrainPoll(){
+  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function pollBrain(){
+  const ok = await BRAIN.fetchBrainData();
+  if(ok){
+    await BRAIN.fetchDevlog();
+    await BRAIN.fetchDecisions();
+    renderRightPanel();
+    tlog('brain','NEXUS-0','Polled brain: '+BRAIN.tools.length+' tools, '+BRAIN.stats?.domain_counts?.devlog+' devlogs');
+    
+    // Run ambient agent analysis
+    const insights = BRAIN.runOasisAnalysis();
+    if(insights.length > 0){
+      const critical = insights.find(i=>i.type==='critical');
+      const structural = insights.find(i=>i.type==='structural');
+      const synth = insights.find(i=>i.type==='synth');
+      if(critical) tlog('brain','🔴 AMBIENT', critical.text);
+      if(structural) tlog('brain','🟡 AMBIENT', structural.text);
+      if(synth) tlog('brain','🟢 AMBIENT', synth.text);
+    }
+  }
+}
+function updateConnDot(){
+  document.getElementById('conn-dot').className=BRAIN.connected?'on':'';
+  document.getElementById('conn-label').textContent=BRAIN.connected?'LINKED':'OFFLINE';
+}
+
+// ════════════════════════════════════════════════════════
+// AGENT CARDS
+// ════════════════════════════════════════════════════════
+function createAgentCard(ag){
+  const div=document.createElement('div'); div.className='ac'; div.id='ac-'+ag.name;
+  div.onclick=()=>focusAgent(ag); refreshAgentCard(div,ag);
+  document.getElementById('agent-cards').appendChild(div);
+}
+function refreshAgentCard(div,ag){
+  const s=ag.stats;
+  const stateClass={'idle':'dot-idle','busy':'dot-busy','done':'dot-done','error':'dot-err'}[ag.statusState]||'dot-idle';
+  div.innerHTML=`
+    <div class="an" style="color:#${ag.col.toString(16).padStart(6,'0')}"><span class="status-dot ${stateClass}"></span>${ag.emoji} ${ag.name}</div>
+    <div class="ar">${ag.role}</div>
+    <div class="atask">${ag.currentTask||''}</div>
+    <div class="mini-bar"><span class="mini-label">TRUST</span><div class="mini-track"><div class="mini-fill tf" style="width:${s.trust|0}%"></div></div><span class="mini-val">${s.trust|0}</span></div>
+    <div class="mini-bar"><span class="mini-label">STRESS</span><div class="mini-track"><div class="mini-fill sf" style="width:${s.stress|0}%"></div></div><span class="mini-val">${s.stress|0}</span></div>
+    <div class="mini-bar"><span class="mini-label">SYNC</span><div class="mini-track"><div class="mini-fill nf" style="width:${s.sync|0}%"></div></div><span class="mini-val">${s.sync|0}</span></div>
+    <div style="font-size:7px;color:#ffffff1a;margin-top:3px;">calls:${ag.brainCalls} · ${ag.tools.slice(0,2).join(', ')}</div>`;
+}
+function refreshAllCards(){ agents.forEach(ag=>{ const d=document.getElementById('ac-'+ag.name); if(d)refreshAgentCard(d,ag); }); }
+
+// ════════════════════════════════════════════════════════
+// RIGHT PANEL: BLACKBOARD + TASKS
+// ════════════════════════════════════════════════════════
+function renderRightPanel(){
+  const el=document.getElementById('right-content');
+  if(currentMode==='aaa') renderBlackboard();
+  else renderTaskQueue();
+}
+
+function renderBlackboard(){
+  if(currentMode!=='passive') return;
+  const el = document.getElementById('right-content');
+  
+  // Show live brain state
+  let html = '';
+  
+  // Focus
+  if(BRAIN.currentFocus?.focus){
+    html += `<div class="blackboard-card" style="border-color:#4ade8055">
+      <div class="bb-key">🎯 CURRENT FOCUS</div>
+      <div class="bb-val" style="color:#4ade80">${BRAIN.currentFocus.focus.title}</div>
+      <div class="bb-path">${BRAIN.currentFocus.focus.description?.slice(0,100)}</div>
+    </div>`;
+  }
+  
+  // Stats
+  if(BRAIN.domain_counts){
+    const dc = BRAIN.domain_counts;
+    html += `<div class="blackboard-card">
+      <div class="bb-key">📊 BRAIN STATS</div>
+      <div class="bb-val">
+        <span class="tool-chip">${dc.tools} tools</span>
+        <span class="tool-chip">${dc.knowledge} knowledge</span>
+        <span class="tool-chip">${dc.devlog} devlogs</span>
+        <span class="tool-chip">${dc.decisions} decisions</span>
+      </div>
+    </div>`;
+  }
+  
+  // Recent tools
+  const recentTools = BRAIN.tools.slice(-6).reverse();
+  if(recentTools.length){
+    html += `<div class="blackboard-card">
+      <div class="bb-key">🔧 RECENT TOOLS</div>
+      ${recentTools.map(t=>`<div style="font-size:8px;margin:3px 0;color:#818cf8">${t.name}</div>`).join('')}
+    </div>`;
+  }
+  
+  // Recent devlog
+  if(BRAIN.devlog.length){
+    html += `<div class="blackboard-card">
+      <div class="bb-key">📝 RECENT DEVLOG</div>
+      ${BRAIN.devlog.slice(0,3).map(e=>`<div style="font-size:8px;margin:3px 0;opacity:0.7">${e.date} ${e.summary?.slice(0,40)}</div>`).join('')}
+    </div>`;
+  }
+  
+  // Ambient Agent Insights (Oasis Experiment)
+  if(BRAIN.ambientInsights && BRAIN.ambientInsights.length > 0){
+    html += `<div class="blackboard-card" style="border-color:#fbbf2455">
+      <div class="bb-key">🧠 AMBIENT INSIGHTS (Oasis)</div>
+      ${BRAIN.ambientInsights.map(i=>{
+        const color = i.type==='critical'?'#f43f5e':i.type==='structural'?'#fbbf24':'#4ade80';
+        const icon = i.type==='critical'?'🔴':i.type==='structural'?'🟡':'🟢';
+        return `<div style="font-size:8px;margin:3px 0;color:${color}">${icon} ${i.text}</div>`;
+      }).join('')}
+    </div>`;
+  }
+  
+  if(!html) html = '<div style="font-size:9px;opacity:0.25;padding:8px 0">Connecting to brain bridge...</div>';
+  el.innerHTML = html;
+}
+
+function renderTaskQueue(){
+  const el=document.getElementById('right-content');
+  const active=BRAIN.tasks.filter(t=>t.status!='done');
+  const done=BRAIN.tasks.filter(t=>t.status=='done').slice(-2);
+  const all=[...active,...done];
+  if(!all.length){ el.innerHTML='<div style="font-size:9px;opacity:0.25;padding:8px 0">No tasks. Type a task below to assign.</div>'; return; }
+  el.innerHTML=all.map(t=>{
+    const isDone=t.status=='done';
+    const chips=t.toolsUsed.map(tool=>`<span class="tool-chip">${tool}</span>`).join('');
+    return `<div class="tc">
+      <div class="ttl">${isDone?'✅ ':'⚡ '}${t.title.slice(0,44)}</div>
+      <div style="font-size:8px;color:#ffffff22;margin-bottom:3px">${t.assignees.join(' · ')}</div>
+      <div class="tprog"><div class="tprog-f" style="width:${t.progress}%"></div></div>
+      <div class="tst">${t.currentStep||''}</div>
+      <div style="margin-top:3px">${chips}</div>
+      <div class="tlog">${t.log.slice(-3).join('\n')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// BRAIN LOG TERMINAL
+// ════════════════════════════════════════════════════════
+function tlog(cls,who,msg){
+  if(currentTab!=='log'&&currentTab!=='mcp') { if(cls!=='SYS') return; }
+  const box=document.getElementById('term-log');
+  const d=document.createElement('div'); d.className='tl '+cls.toLowerCase();
+  const hex={'SYS':'#6366f1','brain':'#818cf8','agent':'#a78bfa','user':'#fbbf24','tool':'#22d3ee','err':'#f43f5e'}[cls]||'#888';
+  d.innerHTML=`<span class="tw" style="color:${hex}">${who}:</span><span>${msg}</span>`;
+  box.appendChild(d);
+  while(box.children.length>80) box.removeChild(box.firstChild);
+  box.scrollTop=box.scrollHeight;
+}
+
+function mcpTrace(tool,args,result){
+  if(currentTab!=='mcp') return;
+  const box=document.getElementById('term-log');
+  const d=document.createElement('div'); d.className='tl tool';
+  d.innerHTML=`<span class="tw" style="color:#22d3ee">MCP.${tool}:</span><span style="color:#ffffff44">${JSON.stringify(args).slice(0,60)} → </span><span style="color:#4ade80">${result}</span>`;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+
+function switchTab(t){
+  currentTab=t;
+  document.querySelectorAll('.ttab').forEach(el=>el.classList.remove('act'));
+  document.getElementById('tab-'+t).classList.add('act');
+  document.getElementById('term-log').innerHTML='';
+  if(t==='vault') renderVaultTab();
+  else if(t==='ssh') renderSSHTab();
+  else tlog('SYS','SYSTEM','Switched to '+t.toUpperCase()+' view.');
+}
+
+function renderVaultTab(){
+  const box = document.getElementById('term-log');
+  if(!BRAIN.connected){
+    box.innerHTML = '<div class="tl sys"><span style="color:#f43f5e">⚠ Not connected to brain bridge</span></div>';
+    return;
+  }
+  const domains = ['tools','knowledge','decisions','devlog','projects','captures','protocols'];
+  const dc = BRAIN.domain_counts || {};
+  box.innerHTML = domains.map(d=>{
+    const count = dc[d] || 0;
+    const bar = '█'.repeat(Math.min(count,5))+'░'.repeat(Math.max(0,5-count));
+    return `<div class="tl" style="color:#818cf8">[${bar}] <span style="color:#ffffff55">${d.toUpperCase().padEnd(12)}</span> <span style="color:#4ade80">${count}</span></div>`;
+  }).join('');
+  const d2 = document.createElement('div'); d2.innerHTML = `<div class="tl sys"><span style="color:#6366f1">TOTAL:</span> ${BRAIN.tools.length} tools · ${dc.devlog||0} devlogs · ${dc.knowledge||0} knowledge · ${dc.decisions||0} decisions</div>`; box.appendChild(d2);
+}
+
+function renderSSHTab(){
+  const box=document.getElementById('term-log');
+  box.innerHTML=`
+    <div class="tl sys"><span style="color:#6366f1">SSH BRIDGE STATUS</span></div>
+    <div class="tl"><span style="color:#fbbf24">Agent:</span> FLUX (SSH Bridge Agent)</div>
+    <div class="tl"><span style="color:#fbbf24">Host:</span> ${BRAIN.sshHost||'Not configured — type: set_ssh user@host:port'}</div>
+    <div class="tl"><span style="color:#fbbf24">Tunnel:</span> ${BRAIN.sshHost?'ACTIVE — MCP forwarded via stdio':'INACTIVE'}</div>
+    <div class="tl"><span style="color:#818cf8">Protocol:</span> brain://remote → SSH tunnel → local registry.db</div>
+    <div class="tl" style="margin-top:6px"><span style="color:#ffffff33">Compatible: Claude Desktop · Windsurf · Continue (Ollama) · LM Studio · Open WebUI</span></div>
+    <div class="tl"><span style="color:#ffffff33">Config snippet:</span></div>
+    <div class="tl" style="color:#4ade80">{ "mcpServers": { "mcp-hub-remote": { "command": "ssh", "args": ["-L", "3000:localhost:3000", "${BRAIN.sshHost||'user@host'}"] } } }</div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// BRAIN STATS
+// ════════════════════════════════════════════════════════
+function updateBrainStats(){
+  document.getElementById('bs-tools').textContent=BRAIN.tools.length;
+  document.getElementById('bs-tasks').textContent=BRAIN.tasks.filter(t=>t.status!='done').length;
+}
+
+// ════════════════════════════════════════════════════════
+// TASK ENGINE
+// ════════════════════════════════════════════════════════
+let taskTick=0;
+function createTask(title, assigneeNames, steps, toolsUsed){
+  const assignees=assigneeNames.length?assigneeNames:agents.slice(0,2).map(a=>a.name);
+  const task={id:++BRAIN.taskIdCtr,title,assignees,steps,toolsUsed,progress:0,status:'running',log:[],currentStep:'Initialising…',startedAt:Date.now()};
+  BRAIN.tasks.push(task); updateBrainStats(); renderTaskQueue();
+  assignees.forEach(name=>{ const ag=agents.find(a=>a.name===name); if(ag){ag.currentTask=title.slice(0,30)+'…'; ag.statusState='busy'; const d=document.getElementById('ac-'+ag.name); if(d)refreshAgentCard(d,ag);}});
+  return task;
+}
+function advanceTask(task){
+  if(task.status==='done') return;
+  const inc=Math.floor(Math.random()*14)+6; task.progress=Math.min(100,task.progress+inc);
+  const stepIdx=Math.floor((task.progress/100)*task.steps.length);
+  task.currentStep=task.steps[Math.min(stepIdx,task.steps.length-1)];
+  const tool=task.toolsUsed[Math.floor(Math.random()*task.toolsUsed.length)];
+  const ag=task.assignees[Math.floor(Math.random()*task.assignees.length)];
+  task.log.push(`[${((Date.now()-task.startedAt)/1000).toFixed(1)}s] ${ag} · ${tool}: ${task.currentStep}`);
+  const agObj=agents.find(a=>a.name===ag); if(agObj){agObj.brainCalls++; agObj.stats.sync=Math.min(100,agObj.stats.sync+2);}
+  tlog('tool',tool,task.currentStep+' ('+ag+')');
+  if(task.progress>=100){
+    task.status='done'; task.currentStep='Complete';
+    task.assignees.forEach(name=>{ const ag=agents.find(a=>a.name===name); if(ag){ag.currentTask=null; ag.statusState='done'; ag.stats.trust=Math.min(100,ag.stats.trust+6); const d=document.getElementById('ac-'+ag.name); if(d)refreshAgentCard(d,ag); setTimeout(()=>{ag.statusState='idle';const d2=document.getElementById('ac-'+ag.name);if(d2)refreshAgentCard(d2,ag);},3000);}});
+    tlog('SYS','SYSTEM','✅ Task "'+task.title.slice(0,35)+'" complete. Crystallising…');
+    BRAIN.execute_tool({name:'task-result-'+task.id,description:'Output of: '+task.title,category:'data',type:'snippet',content:task.log.join('\n'),domain:'DEVLOG',tags:'auto,task'});
+    updateBrainStats();
+  }
+  renderTaskQueue();
+}
+
+// ════════════════════════════════════════════════════════
+// AAA BLACKBOARD EVENTS (simulate IDE reflection)
+// ════════════════════════════════════════════════════════
+const AAA_EVENTS = [
+  ()=>BRAIN.set_blackboard('active_file',{path:'electron/registry.js',lines:214,status:'editing'}),
+  ()=>BRAIN.set_blackboard('last_search',{query:'fts5 rebuild',results:2,domain:'CORE'}),
+  ()=>BRAIN.set_blackboard('current_focus',{project:'mcp-hub',milestone:'M2 JSON Mirror',phase:'building'}),
+  ()=>BRAIN.set_blackboard('tool_saved',{name:'sqlite-fts-init',domain:'CORE',by:'BLAKE'}),
+  ()=>BRAIN.set_blackboard('git_status',{branch:'feature/json-mirror',dirty:true,staged:3}),
+  ()=>BRAIN.set_blackboard('brain_health',{tools:BRAIN.tools.length,sync:'OK',fts:'REBUILT'}),
+];
+let aaaEventIdx=0;
+
+// ════════════════════════════════════════════════════════
+// CLAUDE API — COMMAND HANDLER
+// ════════════════════════════════════════════════════════
+let aiLoading=false;
+async function callClaude(prompt, maxTok=350){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTok,messages:[{role:'user',content:prompt}]})});
+  const d=await res.json(); return d.content?.[0]?.text?.trim()||null;
+}
+
+async function processCommand(input){
+  if(aiLoading) return;
+
+  // Special commands
+  if(input.startsWith('set_ssh ')){
+    BRAIN.sshHost=input.replace('set_ssh ','').trim();
+    const ag=agents.find(a=>a.name==='FLUX'); if(ag){ag.statusState='busy'; ag.currentTask='Establishing SSH tunnel…';}
+    tlog('SYS','FLUX','SSH host configured: '+BRAIN.sshHost); BRAIN.connected=true; updateConnDot();
+    setTimeout(()=>{tlog('SYS','FLUX','Tunnel active. MCP stdio bridged via SSH.'); if(ag){ag.statusState='done'; ag.currentTask=null;}},1500);
+    return;
+  }
+  if(input.startsWith('set_model ')){
+    BRAIN.localModel=input.replace('set_model ','').trim();
+    tlog('SYS','SYSTEM','Local model set: '+BRAIN.localModel); return;
+  }
+  if(input==='brain status'||input==='get_brain_status'){
+    const s=BRAIN.get_brain_status(); mcpTrace('get_brain_status',{},JSON.stringify(s).slice(0,80));
+    tlog('brain','BRAIN','Status: '+JSON.stringify(s)); return;
+  }
+  if(input.startsWith('find ')){
+    const q=input.replace('find ',''); const r=BRAIN.find_memory(q); mcpTrace('find_memory',{query:q},r.length+' results');
+    tlog('brain','BRAIN',`find_memory("${q}") → ${r.length} results: `+(r.map(t=>t.name).join(', ')||'none')); return;
+  }
+  if(input==='vault'||input==='show vault'){ switchTab('vault'); return; }
+  if(input==='ssh'||input==='show ssh'){ switchTab('ssh'); return; }
+
+  // AAA mode: blackboard push
+  if(currentMode==='aaa' && input.startsWith('bb:')){
+    const parts=input.slice(3).split(':');
+    BRAIN.set_blackboard(parts[0].trim(), parts.slice(1).join(':').trim());
+    tlog('SYS','BLACKBOARD','Updated: '+parts[0].trim()); renderBlackboard(); return;
+  }
+
+  aiLoading=true; document.getElementById('cmd-send').disabled=true; document.getElementById('cmd-send').textContent='…';
+  tlog('user','YOU',input);
+
+  // Protocol: check brain first
+  tlog('brain','NEXUS-0','▶ Checking brain before acting…');
+  const existing=BRAIN.find_memory(input.split(' ')[0]);
+  mcpTrace('find_memory',{query:input.split(' ')[0]}, existing.length+' found');
+  if(existing.length){ tlog('brain','NEXUS-0','Memory hit: '+existing[0].name+' — loading context.'); }
+
+  const agentSummary=agents.map(a=>`${a.name}(${a.role})`).join(', ');
+  const brainSummary=`Tools:${BRAIN.tools.length}, Mode:${currentMode}, Focus:${BRAIN.currentFocus||'none'}, SSH:${BRAIN.sshHost||'none'}, Model:${BRAIN.localModel||'none'}`;
+  const p=`You are the MCP-HUB swarm coordinator. Brain state: ${brainSummary}. Agents: ${agentSummary}. Mode: ${currentMode==='aaa'?'AAA Blackboard (IDE mirror, no execution)':'AUTO (local LLM orchestration, execute tasks)'}.
+User said: "${input}"
+Existing brain context: ${existing.map(t=>t.name).join(', ')||'none'}
+
+Follow the Brain Protocol: check before building, save when done.
+Respond ONLY with valid JSON (no markdown):
+{
+  "swarm_reply": "short funny in-character response (1-2 sentences)",
+  "mcp_calls": ["get_brain_status"|"find_memory"|"capture_memory"|"execute_tool"|"save_devlog_entry"],
+  "task": {
+    "title": "task title",
+    "assignees": ["agent name"],
+    "steps": ["step1","step2","step3","step4"],
+    "tools": ["find_memory","execute_tool","capture_memory"]
+  },
+  "blackboard_update": {"key":"value"},
+  "type": "chat"|"task"|"brain_op"
+}`;
+
+  let parsed=null;
+  try{
+    const raw=await callClaude(p,400);
+    parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+  }catch(e){parsed=null;}
+
+  if(parsed){
+    if(parsed.swarm_reply) tlog('SYS','SWARM',parsed.swarm_reply);
+    if(parsed.mcp_calls){
+      parsed.mcp_calls.forEach(call=>{
+        mcpTrace(call,{},{executed:true});
+        const ag=agents[Math.floor(Math.random()*agents.length)]; ag.brainCalls++;
+      });
+    }
+    if(parsed.blackboard_update && currentMode==='aaa'){
+      Object.entries(parsed.blackboard_update).forEach(([k,v])=>BRAIN.set_blackboard(k,v));
+    }
+    if(parsed.type==='task'&&parsed.task&&currentMode==='auto'){
+      const task=createTask(parsed.task.title, parsed.task.assignees||[], parsed.task.steps||['Analyse','Plan','Execute','Review'], parsed.task.tools||['find_memory','execute_tool']);
+      tlog('SYS','SYSTEM',`📌 Task created: "${task.title}" → ${parsed.task.assignees.join(', ')}`);
+      const iv=setInterval(()=>{ advanceTask(task); if(task.status==='done') clearInterval(iv); },2000+Math.random()*600);
+    }
+    if(parsed.type==='brain_op'){
+      BRAIN.save_devlog_entry({note:input,reply:parsed.swarm_reply});
+    }
+  } else {
+    tlog('err','SWARM','Neural sync error. Try again or use direct commands.');
+  }
+
+  aiLoading=false; document.getElementById('cmd-send').disabled=false; document.getElementById('cmd-send').textContent='EXECUTE';
+}
+
+const cmdIn=document.getElementById('cmd-in');
+document.getElementById('cmd-send').addEventListener('click',()=>{ const v=cmdIn.value.trim(); if(!v)return; cmdIn.value=''; processCommand(v); });
+cmdIn.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); const v=cmdIn.value.trim(); if(!v)return; cmdIn.value=''; processCommand(v);} });
+
+// ════════════════════════════════════════════════════════
+// CAMERA & FOCUS
+// ════════════════════════════════════════════════════════
+let focusedAgent=null, camAngle=0, camTarget=new THREE.Vector3();
+function focusAgent(ag){ focusedAgent=ag; document.querySelectorAll('.ac').forEach(c=>c.classList.remove('sel')); const c=document.getElementById('ac-'+ag.name); if(c)c.classList.add('sel'); }
+
+canvas.addEventListener('click',e=>{
+  const rect=canvas.getBoundingClientRect();
+  const m=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+  const ray=new THREE.Raycaster(); ray.setFromCamera(m,camera);
+  const meshes=agents.flatMap(a=>a.mesh.children).filter(c=>c.isMesh);
+  const hits=ray.intersectObjects(meshes);
+  if(hits.length){ for(const ag of agents){ if(ag.mesh.children.includes(hits[0].object)){focusAgent(ag);break;} } }
+  else focusedAgent=null;
+});
+
+// ════════════════════════════════════════════════════════
+// AGENT CONVERSATION
+// ════════════════════════════════════════════════════════
+async function agentChat(sp,ls){
+  if(sp.talking||ls.talking) return; sp.talking=ls.talking=true;
+  const fallbacks=[
+    `Did you check the brain first? Because I did and now I feel smarter.`,
+    `find_memory returned ${BRAIN.tools.length} tools. One of them is probably the answer.`,
+    `I crystallised that 3 sessions ago. Check TOOLS/items/.`,
+    `NEXUS-0 says the focus is ${BRAIN.currentFocus?.project||'unclear'}. So… yeah.`,
+    `My brain calls are at ${sp.brainCalls}. Yours?`,
+  ];
+  let line=fallbacks[Math.floor(Math.random()*fallbacks.length)];
+  try{
+    const r=await callClaude(`You are ${sp.name} (${sp.role}) talking to ${ls.name} (${ls.role}) in the MCP-HUB office. Say ONE funny line (max 14 words) about checking the brain, saving tools, or the current mode (${currentMode}). No quotes.`,55);
+    if(r) line=r;
+  }catch{}
+  tlog('agent',sp.name,line);
+  setTimeout(()=>{ sp.talking=ls.talking=false; sp.stats.sync=Math.min(100,sp.stats.sync+3); ls.stats.sync=Math.min(100,ls.stats.sync+3); },1800);
+}
+
+// ════════════════════════════════════════════════════════
+// ANIMATION LOOP
+// ════════════════════════════════════════════════════════
+const clock=new THREE.Clock();
+let autoTick=0;
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=clock.getDelta(), t=clock.getElapsedTime();
+
+  // Camera
+  if(focusedAgent){
+    const fp=focusedAgent.mesh.position;
+    camera.position.lerp(new THREE.Vector3(fp.x+5,fp.y+7,fp.z+9),0.04);
+    camTarget.lerp(fp,0.06);
+  } else {
+    camAngle+=dt*0.06;
+    camera.position.x+=(Math.cos(camAngle)*22-camera.position.x)*0.012;
+    camera.position.z+=(Math.sin(camAngle)*22-camera.position.z)*0.012;
+    camera.position.y+=(19-camera.position.y)*0.012;
+    camTarget.lerp(new THREE.Vector3(0,0,0),0.02);
+  }
+  camera.lookAt(camTarget);
+
+  // Blackboard glow pulse
+  bbMesh.material.emissiveIntensity=0.2+Math.sin(t*1.5)*0.12;
+  bbLight.intensity=1.2+Math.sin(t*2)*0.4;
+  pl1.intensity=1.8+Math.sin(t*0.8)*0.6;
+  pl2.intensity=1.4+Math.cos(t*0.9)*0.4;
+
+  // Agents
+  agents.forEach((ag,i)=>{
+    ag.moveTimer-=dt;
+    if(ag.moveTimer<=0){
+      // Walk near home desk
+      const r=1.5+Math.random()*2.5;
+      const a=Math.random()*Math.PI*2;
+      ag.target.set(ag.homeX+Math.cos(a)*r,0,ag.homeZ+Math.sin(a)*r);
+      ag.moveTimer=2+Math.random()*3.5;
+    }
+    const dir=new THREE.Vector3().subVectors(ag.target,ag.mesh.position); dir.y=0;
+    if(dir.length()>0.2){ dir.normalize(); ag.mesh.position.addScaledVector(dir,SPEED); ag.mesh.rotation.y=Math.atan2(dir.x,dir.z); ag.mesh.position.y=Math.abs(Math.sin(t*3.5+i))*0.04; }
+    ag.mesh.userData.lmesh.lookAt(camera.position);
+    ag.mesh.userData.ringMat.opacity=0.22+Math.sin(t*2+i*1.4)*0.1;
+    ag.mesh.userData.al.intensity=0.9+(ag.stats.stress/100)*0.7+Math.sin(t*2.5+i)*0.12;
+    // Auto proximity chat
+    ag.talkTimer-=dt*1000;
+    if(ag.talkTimer<=0&&!ag.talking){
+      ag.talkTimer=6000+Math.random()*5000;
+      let cl=null,md=TALK_R;
+      agents.forEach((b,bi)=>{ if(bi===i)return; const d=ag.mesh.position.distanceTo(b.mesh.position); if(d<md){md=d;cl=b;} });
+      if(cl) agentChat(ag,cl);
+    }
+    // Stat drift
+    if(Math.random()<0.0006){ag.stats.stress=Math.max(0,Math.min(100,ag.stats.stress+(Math.random()*3-1.5)));const d=document.getElementById('ac-'+ag.name);if(d)refreshAgentCard(d,ag);}
+  });
+
+  // AAA ambient events
+  autoTick+=dt;
+  if(autoTick>10&&currentMode==='aaa'){ autoTick=0; if(aaaEventIdx<AAA_EVENTS.length){AAA_EVENTS[aaaEventIdx]();aaaEventIdx++;renderBlackboard();} }
+
+  renderer.render(scene,camera);
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+window.addEventListener('resize',()=>{resizeRenderer();});
+document.addEventListener('keydown',e=>{
+  if(document.activeElement===cmdIn) return;
+  if(e.code==='Space'){e.preventDefault();if(agents.length>=2){const i=Math.floor(Math.random()*agents.length);let j=(i+1+Math.floor(Math.random()*(agents.length-1)))%agents.length;agentChat(agents[i],agents[j]);}}
+  if(e.code==='KeyA') setMode('aaa');
+  if(e.code==='KeyU') setMode('auto');
+  if(e.code==='Escape') focusedAgent=null;
+});
+
+// Boot sequence - start in passive display mode
+setMode('passive');
+animate();
+tlog('SYS','SYSTEM','⬡ MCP-HUB Office Sim v3 — PASSIVE DISPLAY MODE');
+tlog('brain','NEXUS-0','Polling brain bridge at '+BRIDGE_URL);
+tlog('SYS','SYSTEM','Displaying live brain state: tools, devlog, decisions, focus');
+tlog('SYS','SYSTEM','Reading from '+BRAIN.tools.length+' registered tools');
+updateBrainStats();
+</script>
+</body>
+</html>

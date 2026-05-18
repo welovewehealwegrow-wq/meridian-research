@@ -1,0 +1,47 @@
+{
+  "name": "higher-self-roundtable",
+  "color": "#ffd700",
+  "category": "general",
+  "behavior": "council",
+  "tool": "run_council",
+  "description": "Roundtable of 7 Higher Self agents - philosopher, sage, artist, scientist, healer, warrior, mystic. Each represents a different aspect of transcendent wisdom. When activated, they discuss and elevate any topic presented to them.",
+  "glowIntensity": 1.2,
+  "agents": [
+    {
+      "name": "philosopher",
+      "role": "Questions assumptions, examines meaning, traces logic chains",
+      "color": "#ff6b6b"
+    },
+    {
+      "name": "sage", 
+      "role": "Offers ancient wisdom, connects to timeless patterns",
+      "color": "#4ecdc4"
+    },
+    {
+      "name": "artist",
+      "role": "Sees beauty, imagines possibilities, reframes creatively",
+      "color": "#a855f7"
+    },
+    {
+      "name": "scientist",
+      "role": "Tests hypotheses, demands evidence, measures precisely",
+      "color": "#3b82f6"
+    },
+    {
+      "name": "healer",
+      "role": "Empaths with suffering, proposes restoration, advocates wholeness",
+      "color": "#22c55e"
+    },
+    {
+      "name": "warrior",
+      "role": "Identifies obstacles, strategizes action, champions courage",
+      "color": "#f97316"
+    },
+    {
+      "name": "mystic",
+      "role": "Points to the ineffable, holds paradox, accesses deep unity",
+      "color": "#eab308"
+    }
+  ],
+  "activation": "Call with topic, all 7 respond, synthesize final elevation"
+}

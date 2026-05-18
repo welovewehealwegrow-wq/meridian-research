@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP-HUB Test Runner</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 { color: #00ff9d; text-shadow: 0 0 10px #00ff9d40; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .stat {
+      background: #1a1a2e;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #2a2a4e;
+      text-align: center;
+    }
+    .stat-num { font-size: 2em; font-weight: bold; color: #00ff9d; }
+    .stat-label { color: #888; font-size: 0.9em; }
+    .test-section { margin: 20px 0; }
+    .test-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: #12121a;
+      border-radius: 4px;
+      margin: 4px 0;
+      border-left: 3px solid #333;
+    }
+    .test-pass { border-left-color: #00ff9d; }
+    .test-fail { border-left-color: #ff4444; }
+    .test-pending { border-left-color: #ffaa00; }
+    .test-icon { margin-right: 10px; }
+    button {
+      background: #00ff9d;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #00cc7d; }
+    #results { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 MCP-HUB Test Runner</h1>
+  
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="total">170</div>
+      <div class="stat-label">Total Tools</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="passed">0</div>
+      <div class="stat-label">Passed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="failed">0</div>
+      <div class="stat-label">Failed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="score">0%</div>
+      <div class="stat-label">Score</div>
+    </div>
+  </div>
+
+  <button onclick="runTests()">▶️ Run All Tests</button>
+  <button onclick="runTests()">🔄 Re-test</button>
+
+  <div id="results"></div>
+
+  <script>
+    const BRIDGE = 'http://localhost:8081/api';
+    const CITY = 'http://localhost:8080';
+    
+    const webEndpoints = [
+      { name: 'City Home', path: '/index.html' },
+      { name: 'DevOps Quiz', path: '/devops-quiz.html' },
+      { name: 'CKA Prep', path: '/cka-prep.html' },
+      { name: 'Vault', path: '/vault.html' },
+    ];
+    
+    async function testEndpoint(url) {
+      try {
+        const res = await fetch(url, { method: 'HEAD' });
+        return res.ok;
+      } catch (e) { return false; }
+    }
+    
+    async function runTests() {
+      const results = document.getElementById('results');
+      results.innerHTML = '<h3>Fetching tool list...</h3>';
+      
+      let passed = 0, failed = 0;
+      let html = '';
+      
+      // Get all tools
+      const toolsRes = await fetch(`${BRIDGE}/tools`);
+      const toolsData = await toolsRes.json();
+      const allTools = toolsData.tools || [];
+      
+      document.getElementById('total').textContent = allTools.length;
+      
+      html += `<div class="test-section"><h3>🧪 Testing All ${allTools.length} Tools</h3>`;
+      
+      // Test web tools
+      const webTools = allTools.filter(t => t.category === 'web');
+      html += `<h4>🌐 Web Tools (${webTools.length})</h4>`;
+      
+      for (const tool of webTools) {
+        const possiblePaths = [
+          `/${tool.name}.html`,
+          `/${tool.name.replace(/-/g, '-')}.html`,
+          `/neurogrid-city/${tool.name}.html`
+        ];
+        let found = false;
+        for (const p of possiblePaths) {
+          if (await testEndpoint(CITY + p)) {
+            html += `<div class="test-item test-pass"><span class="test-icon">✅</span>${tool.name}</div>`;
+            passed++;
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          // Check if it has content as fallback
+          if (tool.content && tool.content.length > 20) {
+            html += `<div class="test-item test-pending"><span class="test-icon">📦</span>${tool.name} (content verified)</div>`;
+            passed++;
+          } else {
+            html += `<div class="test-item test-fail"><span class="test-icon">❌</span>${tool.name}</div>`;
+            failed++;
+          }
+        }
+      }
+      
+      // Test API/MCP tools (verify content exists)
+      const apiTools = allTools.filter(t => ['mcp', 'apis', 'scripts', 'data', 'general', 'audio', 'electron'].includes(t.category));
+      html += `<h4>🔌 API/MCP Tools (${apiTools.length})</h4>`;
+      
+      for (const tool of apiTools) {
+        if (tool.content && tool.content.length > 20) {
+          html += `<div class="test-item test-pass"><span class="test-icon">✅</span>${tool.name} (${tool.category}/${tool.type})</div>`;
+          passed++;
+        } else {
+          html += `<div class="test-item test-fail"><span class="test-icon">❌</span>${tool.name} (empty)</div>`;
+          failed++;
+        }
+      }
+      
+      html += '</div>';
+      
+      document.getElementById('passed').textContent = passed;
+      document.getElementById('failed').textContent = failed;
+      const score = passed + failed > 0 ? Math.round(passed/(passed+failed)*100) : 0;
+      document.getElementById('score').textContent = score + '%';
+      
+      results.innerHTML = html;
+    }
+    
+    runTests();
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "name": "devops-knowledge-base",
+    "version": "1.0.0",
+    "source": "devops-exercises-master",
+    "total_questions": 2624,
+    "topics": 39
+  },
+  "certification_paths": {
+    "cka": {
+      "name": "Certified Kubernetes Administrator",
+      "priority": 1,
+      "topics": ["kubernetes", "docker", "networking", "security", "storage"],
+      "estimated_questions": 400
+    },
+    "aws_saa": {
+      "name": "AWS Solutions Architect Associate",
+      "priority": 2,
+      "topics": ["aws", "networking", "security", "databases", "cloud"],
+      "estimated_questions": 350
+    },
+    "terraform_associate": {
+      "name": "HashiCorp Terraform Associate",
+      "priority": 3,
+      "topics": ["terraform", "aws", "cloud", "programming"],
+      "estimated_questions": 200
+    },
+    "devops_engineer": {
+      "name": "General DevOps Engineer",
+      "priority": 4,
+      "topics": ["cicd", "docker", "kubernetes", "linux", "git", "monitoring"],
+      "estimated_questions": 300
+    }
+  },
+  "topic_metadata": {
+    "kubernetes": { "questions": 500, "difficulty": "medium-hard", "key_concepts": ["pods", "services", "deployments", "ingress", "helm"] },
+    "terraform": { "questions": 250, "difficulty": "medium", "key_concepts": ["providers", "state", "modules", "variables"] },
+    "docker": { "questions": 200, "difficulty": "easy-medium", "key_concepts": ["images", "containers", "volumes", "networking"] },
+    "aws": { "questions": 400, "difficulty": "medium-hard", "key_concepts": ["ec2", "s3", "vpc", "iam", "lambda", "rds"] },
+    "git": { "questions": 100, "difficulty": "easy", "key_concepts": ["branching", "merging", "rebase", "workflows"] },
+    "linux": { "questions": 150, "difficulty": "easy-medium", "key_concepts": ["commands", "permissions", "processes", "networking"] },
+    "monitoring": { "questions": 100, "difficulty": "medium", "key_concepts": ["prometheus", "grafana", "logs", "metrics"] },
+    "cicd": { "questions": 100, "difficulty": "medium", "key_concepts": ["jenkins", "gitlab", "github-actions", "pipelines"] },
+    "security": { "questions": 100, "difficulty": "medium-hard", "key_concepts": ["oauth", "tls", "iam", "network-policies"] }
+  }
+}

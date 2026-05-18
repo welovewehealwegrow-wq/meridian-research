@@ -1,0 +1,57 @@
+{
+  "researcher": {
+    "name": "Ben Nelson",
+    "alias": "N-Dread",
+    "location": "Milton Keynes, UK",
+    "background": [
+      "Music Director, Live Sound Engineer, Creative Technologist",
+      "Electronic music producer across DnB, UK Garage, Jungle, Grime, Dubstep",
+      "Self-taught AI practitioner — approximately five years serious practice",
+      "Founder: Love Heal Grow (LHG) — label, charity, AI research, learning platform",
+      "Played piano by ear from age five. Thought he was cheating. Was not cheating.",
+      "Military upbringing. Extraordinary normalised into invisible.",
+      "ADHD-driven, parallel-threaded, non-linear working style"
+    ],
+    "cognitive_signature": "Processes world through sensation first, framework second. Frequency, resonance, harmony as primary epistemology. Builds the theory by living it before naming it."
+  },
+  "research_programme": {
+    "unified_theory": "Give something senses and it becomes more itself.",
+    "papers": [
+      {
+        "id": "LHG-WP-001",
+        "title": "The Ambient Agent Architecture",
+        "tagline": "Computation should be ambient. The agent should arrive, not awaken.",
+        "status": "COMPLETE — ready for arXiv submission",
+        "core_claim": "The dominant LLM agent architecture is inverted. Computation should run continuously in background nodes. The LLM should arrive at each turn to find a warm pre-computed ambient state waiting for it.",
+        "prior_art": ["Blackboard Architecture (1980, Hearsay-II)", "Robot Operating System (2009, Willow Garage)"],
+        "key_principle": "Nodes publish. Topics carry. Agents consume."
+      },
+      {
+        "id": "LHG-WP-002",
+        "title": "Minimal Persistent Identity Architecture",
+        "tagline": "Ten JSON files. One person. Infinite sessions.",
+        "status": "IN PROGRESS — Tim logs constitute primary evidence",
+        "core_claim": "Stable agent identity does not require complex memory systems. A flat JSON architecture with quantified neurochemical states produces more coherent persistent personality than vector databases or elaborate embedding pipelines.",
+        "key_finding": "Path of least resistance as universal design principle. Simplicity enables identity. Complexity obscures it.",
+        "evidence": "Tim — agent based on real person, persisting across model switches via 10 JSON files"
+      }
+    ],
+    "key_findings": [
+      {
+        "id": "F001",
+        "name": "Constraint Collapse",
+        "description": "Instruction failure in LLMs is not a memory or knowledge problem. It is a constraint representation problem. When constraints are weakly specified, the model defaults to its training distribution — dominated by high-entropy creative text.",
+        "evidence": "Repeated observation across sessions. Protocol deviation, looping behaviour, rebuilding from scratch when simpler solution exists.",
+        "thesis_chapter": "CH3"
+      },
+      {
+        "id": "F006",
+        "name": "Minimal Architecture Maximum Identity",
+        "description": "Ten flat JSON files produced more stable, coherent, persistent agent identity than complex memory architectures. Simplicity as feature not bug.",
+        "evidence": "Tim architecture vs complex multi-layer systems. Tim persisting across model switches.",
+        "connection": "Path of least resistance principle. Low-ambiguity signal enables full representational bandwidth.",
+        "thesis_chapter": "CH5"
+      }
+    ]
+  }
+}

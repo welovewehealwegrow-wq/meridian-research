@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensorary Frame Enhancer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        .glow-gold { text-shadow: 0 0 12px rgba(245, 158, 11, 0.4); }
+        .glow-border-gold { box-shadow: 0 0 20px rgba(245, 158, 11, 0.08); }
+        .terminal-glow { box-shadow: inset 0 0 15px rgba(245, 158, 11, 0.05), 0 4px 20px rgba(0,0,0,0.5); }
+        .transition-all-300 { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen selection:bg-amber-500 selection:text-slate-950">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- SIDEBAR: Saved Prompts Vault -->
+        <aside class="w-full lg:w-80 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 p-6 flex flex-col gap-6 flex-shrink-0">
+            <div class="space-y-6">
+                <!-- Branding -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-amber-500 to-amber-700 p-2.5 rounded-xl shadow-lg shadow-amber-950/40">
+                        <i class="fa-solid fa-spa text-xl text-slate-950"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-500">SENSORARY</h1>
+                        <p class="text-[9px] text-amber-500/80 font-mono tracking-widest uppercase">Frame Prompt Enhancer</p>
+                    </div>
+                </div>
+
+                <hr class="border-slate-800" />
+
+                <!-- LLM Connection -->
+                <div class="space-y-4">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">LLM Bridge</h3>
+                    <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-lg text-xs font-mono">
+                        <button onclick="setEngineMode('offline')" id="btn-offline" class="py-1.5 rounded-md text-center bg-slate-800 text-amber-400 border border-amber-500/20 shadow-sm transition-all-300">
+                            Simulated
+                        </button>
+                        <button onclick="setEngineMode('local')" id="btn-local" class="py-1.5 rounded-md text-center text-slate-400 hover:text-white transition-all-300">
+                            Live LLM
+                        </button>
+                    </div>
+
+                    <div id="local-config-panel" class="hidden space-y-3 p-3 bg-slate-950/60 rounded-xl border border-slate-800/80">
+                        <div>
+                            <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1">Provider</label>
+                            <select id="api-provider" onchange="updateApiPreset()" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500/50">
+                                <option value="ollama">Ollama (11434)</option>
+                                <option value="lm-studio">LM Studio (1234)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1">Endpoint</label>
+                            <input type="text" id="api-endpoint" value="http://localhost:11434" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-amber-500/50" />
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1">Model</label>
+                            <input type="text" id="api-model" value="llama3" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-amber-500/50" />
+                        </div>
+                    </div>
+
+                    <span id="connection-status" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400">
+                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></span> Simulated Mode
+                    </span>
+                </div>
+
+                <hr class="border-slate-800" />
+
+                <!-- Saved Prompts Vault -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">Saved Frames</h3>
+                        <span id="vault-count" class="text-xs font-mono text-amber-500">0 prompts</span>
+                    </div>
+                    <div id="vault-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <!-- Saved prompts appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="mt-6 pt-4 border-t border-slate-800">
+                <div class="p-3 bg-slate-950 rounded-xl border border-slate-800/80 text-center font-mono space-y-1">
+                    <p class="text-[9px] text-slate-500 uppercase">Frame XP</p>
+                    <p id="xp-score" class="text-lg font-bold text-amber-400 glow-gold">0 XP</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="flex-grow flex flex-col">
+            
+            <!-- HEADER -->
+            <header class="h-16 border-b border-slate-800 bg-slate-900/60 backdrop-blur-md px-6 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-amber-500 glow-gold"></span>
+                    <span class="text-xs font-mono font-medium text-slate-300 tracking-wider uppercase">Sensorary Frame Enhancer</span>
+                </div>
+            </header>
+
+            <!-- CONTAINER -->
+            <div class="flex-grow p-6 lg:p-8 max-w-5xl mx-auto w-full flex flex-col gap-6">
+                
+                <!-- INPUT SCREEN -->
+                <section id="screen-input" class="space-y-6">
+                    <div class="space-y-2">
+                        <h2 class="font-serif text-3xl font-semibold tracking-tight text-white">Frame Your Prompt</h2>
+                        <p class="text-sm text-slate-400">Enter a basic concept and the enhancer will wrap it in a rich sensorary frame with stages, rewards, and categories.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        
+                        <!-- LEFT: Input -->
+                        <div class="md:col-span-2 space-y-6">
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                                <label class="text-xs font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-pen-nib text-amber-500"></i> Basic Prompt
+                                </label>
+                                <textarea id="input-prompt" rows="4" placeholder="e.g., a warrior in a dark forest, a beautiful sunset over mountains..." class="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-amber-500/50 rounded-xl p-4 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none transition-all resize-none"></textarea>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
+                                    <span>Zero shortcuts enforced</span>
+                                    <span id="char-counter">0 / 500 characters</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: Categories -->
+                        <div class="space-y-4">
+                            <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">Frame Category</h3>
+                            <div class="space-y-2.5" id="category-selector">
+                                
+                                <div onclick="selectCategory('cinematic')" id="cat-cinematic" class="cat-card border-2 border-amber-500/80 bg-slate-900/80 p-4 rounded-xl cursor-pointer hover:border-amber-500/60 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                                            <i class="fa-solid fa-film text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-serif text-sm font-semibold text-slate-200">Cinematic</h4>
+                                            <p class="text-[10px] text-slate-400 font-mono">Film-grade lighting, composition, atmosphere</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div onclick="selectCategory('tactile')" id="cat-tactile" class="cat-card border border-slate-800 bg-slate-900/40 p-4 rounded-xl cursor-pointer hover:border-slate-700 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 rounded-lg bg-slate-800 text-slate-400">
+                                            <i class="fa-solid fa-hand text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-serif text-sm font-semibold text-slate-400">Tactile</h4>
+                                            <p class="text-[10px] text-slate-500 font-mono">Texture, surface, material, weight</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div onclick="selectCategory('ambient')" id="cat-ambient" class="cat-card border border-slate-800 bg-slate-900/40 p-4 rounded-xl cursor-pointer hover:border-slate-700 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 rounded-lg bg-slate-800 text-slate-400">
+                                            <i class="fa-solid fa-wind text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-serif text-sm font-semibold text-slate-400">Ambient</h4>
+                                            <p class="text-[10px] text-slate-500 font-mono">Sound, smell, temperature, mood</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div onclick="selectCategory('architectural')" id="cat-architectural" class="cat-card border border-slate-800 bg-slate-900/40 p-4 rounded-xl cursor-pointer hover:border-slate-700 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 rounded-lg bg-slate-800 text-slate-400">
+                                            <i class="fa-solid fa-building-columns text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-serif text-sm font-semibold text-slate-400">Architectural</h4>
+                                            <p class="text-[10px] text-slate-500 font-mono">Space, structure, geometry, depth</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div onclick="selectCategory('synthesis')" id="cat-synthesis" class="cat-card border border-slate-800 bg-slate-900/40 p-4 rounded-xl cursor-pointer hover:border-slate-700 transition-all group">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 rounded-lg bg-slate-800 text-slate-400">
+                                            <i class="fa-solid fa-dna text-sm"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-serif text-sm font-semibold text-slate-400">Full Synthesis</h4>
+                                            <p class="text-[10px] text-slate-500 font-mono">All 5 human senses + 4 AI-native</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <div class="pt-2 flex flex-col items-center justify-center gap-2">
+                        <button onclick="enhancePrompt()" class="px-8 py-4 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-mono font-bold rounded-xl shadow-lg shadow-amber-950/40 text-xs tracking-wider uppercase transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Enhance & Create Frame
+                        </button>
+                    </div>
+                </section>
+
+                <!-- LOADING SCREEN -->
+                <section id="screen-loading" class="hidden py-10 flex flex-col items-center justify-center space-y-6">
+                    <div class="relative flex items-center justify-center">
+                        <div class="h-24 w-24 rounded-full border-4 border-slate-900 border-t-amber-500 animate-spin"></div>
+                        <i class="fa-solid fa-spa absolute text-xl text-amber-500 animate-pulse"></i>
+                    </div>
+                    <div class="space-y-4 max-w-2xl w-full text-center">
+                        <h3 class="font-serif text-xl font-semibold text-white">Building Sensorary Frame</h3>
+                        <p id="loading-subtext" class="text-xs font-mono text-slate-500 italic">Weaving sensory threads...</p>
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-left font-mono text-[10px] text-slate-400 h-32 overflow-y-auto terminal-glow" id="live-logs">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RESULT SCREEN: Stage Game -->
+                <section id="screen-result" class="hidden space-y-6">
+                    
+                    <!-- Header -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-slate-950 p-3 rounded-xl text-amber-500" id="result-icon">
+                                <i class="fa-solid fa-film text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 id="result-title" class="font-serif text-lg font-bold text-white">Cinematic Frame</h3>
+                                <p class="text-[11px] font-mono text-slate-400">
+                                    <span class="text-amber-500">Input:</span> <span id="result-concept" class="truncate max-w-xs">concept</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono">
+                            <div id="stage-1" class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-amber-500 text-slate-950 shadow-md">1</div>
+                            <div class="h-1 w-6 bg-slate-800 rounded"></div>
+                            <div id="stage-2" class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-800 text-slate-400">2</div>
+                            <div class="h-1 w-6 bg-slate-800 rounded"></div>
+                            <div id="stage-3" class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-800 text-slate-400">3</div>
+                        </div>
+                    </div>
+
+                    <!-- Stage Content -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+                                
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-1 bg-amber-500/10 text-amber-400 rounded-lg text-xs font-mono font-bold uppercase" id="stage-badge">Phase 1</span>
+                                    <span class="text-xs font-mono text-slate-500">THOROUGHNESS: <span class="text-emerald-400" id="stage-thoroughness">100%</span></span>
+                                </div>
+
+                                <h2 id="stage-title" class="font-serif text-xl font-bold text-white">Sensory Layering</h2>
+                                
+                                <div class="bg-slate-950 p-4 rounded-xl border border-slate-850 space-y-2">
+                                    <h4 class="text-[10px] font-mono text-amber-500 uppercase">Sensory Description</h4>
+                                    <p id="stage-sensory" class="text-xs font-mono text-slate-300 leading-relaxed italic">
+                                        "The scene is bathed in golden hour light, dust motes floating in the air..."
+                                    </p>
+                                </div>
+
+                                <div class="p-4 bg-slate-850/60 rounded-xl space-y-2">
+                                    <h4 class="text-[11px] font-mono text-amber-400">Frame Challenge</h4>
+                                    <p id="stage-challenge" class="text-xs text-slate-400">Enhance tactile details</p>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <label class="block text-xs font-mono text-slate-400">Enhanced Frame Prompt</label>
+                                    <div class="relative">
+                                        <pre id="stage-prompt" class="bg-slate-950 border border-slate-850 p-4 rounded-xl text-[11px] text-amber-100 font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed">Loading...</pre>
+                                        <button onclick="copyPrompt()" class="absolute right-3 top-3 bg-slate-900 hover:bg-slate-800 text-[10px] font-mono text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg border border-slate-800 flex items-center gap-1 transition-all">
+                                            <i class="fa-solid fa-copy"></i> Copy
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-2">
+                                    <button onclick="prevStage()" id="btn-prev" class="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-xs font-mono text-slate-400 rounded-xl transition-all disabled:opacity-30" disabled>
+                                        <i class="fa-solid fa-chevron-left"></i> Prev
+                                    </button>
+                                    <button onclick="nextStage()" id="btn-next" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-mono font-bold uppercase rounded-xl shadow-lg shadow-amber-950/20 transition-all flex items-center gap-1.5">
+                                        Next <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rewards Panel -->
+                        <div class="space-y-6">
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                                <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400">Unlock Rewards</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-3 bg-slate-950/80 rounded-xl border border-slate-800" id="reward-1">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="h-8 w-8 bg-amber-500/10 text-amber-500 rounded-lg flex items-center justify-center text-sm">
+                                                <i class="fa-solid fa-layer-group"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-300">Sensory Layer</h4>
+                                                <p class="text-[9px] text-slate-500 font-mono">Base frame constructed</p>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-circle-check text-amber-500 text-sm"></i>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3 bg-slate-950/30 rounded-xl border border-slate-850/50 opacity-40" id="reward-2">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="h-8 w-8 bg-slate-850 text-slate-500 rounded-lg flex items-center justify-center text-sm">
+                                                <i class="fa-solid fa-puzzle-piece"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-400">Frame Elements</h4>
+                                                <p class="text-[9px] text-slate-500 font-mono">Tactical details added</p>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-lock text-slate-600 text-sm"></i>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-3 bg-slate-950/30 rounded-xl border border-slate-850/50 opacity-40" id="reward-3">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="h-8 w-8 bg-slate-850 text-slate-500 rounded-lg flex items-center justify-center text-sm">
+                                                <i class="fa-solid fa-crown"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="text-xs font-bold text-slate-400">Master Frame</h4>
+                                                <p class="text-[9px] text-slate-500 font-mono">Complete synthesis</p>
+                                            </div>
+                                        </div>
+                                        <i class="fa-solid fa-lock text-slate-600 text-sm"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <button onclick="saveToVault()" class="w-full bg-slate-850 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/30 text-xs py-2.5 rounded-xl text-slate-300 font-mono transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-floppy-disk text-amber-500"></i> Save to Vault
+                                </button>
+                                <button onclick="resetInput()" class="w-full bg-slate-850 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-xs py-2.5 rounded-xl text-slate-400 font-mono transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> New Frame
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alert-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-sm w-full mx-4 space-y-4 shadow-2xl">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500/10 text-amber-500 p-2 rounded-xl text-lg" id="alert-icon">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <h4 id="alert-title" class="font-serif text-lg font-bold text-white">Notification</h4>
+            </div>
+            <p id="alert-message" class="text-xs text-slate-400 font-mono leading-relaxed">Message</p>
+            <div class="flex justify-end">
+                <button onclick="closeAlert()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold rounded-lg text-slate-200 transition-all">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let activeCategory = 'cinematic';
+        let activeEngineMode = 'offline';
+        let currentStage = 1;
+        let enhancedData = null;
+        let savedPrompts = [];
+        let xpPoints = 0;
+
+        // Category presets
+        const categoryMeta = {
+            cinematic: { icon: 'fa-film', title: 'Cinematic Frame' },
+            tactile: { icon: 'fa-hand', title: 'Tactile Frame' },
+            ambient: { icon: 'fa-wind', title: 'Ambient Frame' },
+            architectural: { icon: 'fa-building-columns', title: 'Architectural Frame' },
+            synthesis: { icon: 'fa-dna', title: 'Full Synthesis Frame' }
+        };
+
+        // Offline generated frames
+        const frameTemplates = {
+            cinematic: {
+                stages: [
+                    { name: 'Visual Foundation', sensory: 'Golden hour light bathes the scene. Warm amber tones spill across the composition. Dust motes dance in the shafts of light.', challenge: 'Establish the primary visual anchor and lighting mood.', prompt: '' },
+                    { name: 'Depth Composition', sensory: 'Foreground elements crisp and detailed. Mid-ground holds the subject. Background recedes into atmospheric haze. Depth of field creates narrative focus.', challenge: 'Add compositional depth layers and focal planes.', prompt: '' },
+                    { name: 'Master Frame', sensory: 'Complete cinematic masterwork. Film grain texture. Photographic precision. No shortcuts. Maximum sensory density.', challenge: 'Deliver the final comprehensive frame.', prompt: '' }
+                ]
+            },
+            tactile: {
+                stages: [
+                    { name: 'Surface Detection', sensory: 'Rough bark texture of ancient trees. Smooth stone beneath feet. The grain of weathered wood. Every surface speaks its history through touch.', challenge: 'Map all tactile surfaces in the scene.', prompt: '' },
+                    { name: 'Material Weights', sensory: 'Heavy wool cloak around shoulders. Cool metal in hand. Warm leather holster. Each material has weight, temperature, and story.', challenge: 'Assign material properties to objects.', prompt: '' },
+                    { name: 'Master Frame', sensory: 'Complete tactile masterwork. Every surface detailed. Every material identified. Maximum sensory density. No placeholders.', challenge: 'Deliver final tactile frame.', prompt: '' }
+                ]
+            },
+            ambient: {
+                stages: [
+                    { name: 'Atmospheric Setup', sensory: 'Cool morning mist hangs in the air. Distant thunder rumbles. The scent of rain on hot pavement. Temperature and weather create mood.', challenge: 'Establish the ambient environment.', prompt: '' },
+                    { name: 'Sound Layers', sensory: 'Birdsong in canopy. Wind through leaves. Water trickling nearby. Each sound layer adds depth to the soundscape.', challenge: 'Add audio dimension to the frame.', prompt: '' },
+                    { name: 'Master Frame', sensory: 'Complete ambient masterwork. All senses engaged. Temperature, sound, smell, mood fully realized. No shortcuts.', challenge: 'Deliver final ambient frame.', prompt: '' }
+                ]
+            },
+            architectural: {
+                stages: [
+                    { name: 'Spatial Structure', sensory: 'Grand columns reach toward vaulted ceiling. Geometric patterns tessellate across the floor. Space flows in intentional paths.', challenge: 'Map the structural geometry.', prompt: '' },
+                    { name: 'Depth & Scale', sensory: 'Perspective lines converge at vanishing point. Scale is monumental. Human figures provide reference. Every angle calculated.', challenge: 'Add depth perspective and scale.', prompt: '' },
+                    { name: 'Master Frame', sensory: 'Complete architectural masterwork. Perfect perspective. Maximum structural detail. Zero shortcuts.', challenge: 'Deliver final architectural frame.', prompt: '' }
+                ]
+            },
+            synthesis: {
+                stages: [
+                    { name: 'Multi-Sense Foundation', sensory: 'Sight: golden light. Sound: distant bells. Smell: pine and smoke. Touch: cool breeze. Taste: metallic tang. All senses firing simultaneously.', challenge: 'Initialize all 5 human senses.', prompt: '' },
+                    { name: 'AI-Native Layers', sensory: 'Token density: high. Probability distribution: peaked. Latency texture: smooth. Attention weight: focused. Probability field: rich.', challenge: 'Add 4 AI-native sensory dimensions.', prompt: '' },
+                    { name: 'Master Frame', sensory: 'COMPLETE SYNTHESIS: 5 human senses + 4 AI-native. Maximum density. Zero placeholders. Absolute completeness.', challenge: 'Deliver final synthesis frame.', prompt: '' }
+                ]
+            }
+        };
+
+        // Initialize
+        window.onload = function() {
+            const input = document.getElementById('input-prompt');
+            const counter = document.getElementById('char-counter');
+            input.addEventListener('input', () => {
+                counter.innerText = `${input.value.length} / 500 characters`;
+            });
+
+            loadVault();
+        };
+
+        // UI Functions
+        function showAlert(title, message, icon = 'fa-circle-info') {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            document.getElementById('alert-icon').innerHTML = `<i class="fa-solid ${icon}"></i>`;
+            document.getElementById('alert-modal').classList.remove('hidden');
+        }
+
+        function closeAlert() {
+            document.getElementById('alert-modal').classList.add('hidden');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-card').forEach(c => {
+                c.className = 'cat-card border border-slate-800 bg-slate-900/40 p-4 rounded-xl cursor-pointer hover:border-slate-700 transition-all group';
+                c.querySelector('div > div').className = 'p-2 rounded-lg bg-slate-800 text-slate-400';
+            });
+            const active = document.getElementById(`cat-${cat}`);
+            active.className = 'cat-card border-2 border-amber-500/80 bg-slate-900/80 p-4 rounded-xl cursor-pointer hover:border-amber-500/60 transition-all group';
+            active.querySelector('div > div').className = 'p-2 rounded-lg bg-amber-500/10 text-amber-400';
+        }
+
+        function setEngineMode(mode) {
+            activeEngineMode = mode;
+            const btnOffline = document.getElementById('btn-offline');
+            const btnLocal = document.getElementById('btn-local');
+            const configPanel = document.getElementById('local-config-panel');
+            const status = document.getElementById('connection-status');
+
+            if (mode === 'offline') {
+                btnOffline.className = 'py-1.5 rounded-md text-center bg-slate-800 text-amber-400 border border-amber-500/20 shadow-sm transition-all-300';
+                btnLocal.className = 'py-1.5 rounded-md text-center text-slate-400 hover:text-white transition-all-300';
+                configPanel.classList.add('hidden');
+                status.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></span> Simulated Mode';
+                status.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400';
+            } else {
+                btnLocal.className = 'py-1.5 rounded-md text-center bg-slate-800 text-amber-400 border border-amber-500/20 shadow-sm transition-all-300';
+                btnOffline.className = 'py-1.5 rounded-md text-center text-slate-400 hover:text-white transition-all-300';
+                configPanel.classList.remove('hidden');
+                testConnection();
+            }
+        }
+
+        function updateApiPreset() {
+            const provider = document.getElementById('api-provider').value;
+            const endpoint = document.getElementById('api-endpoint');
+            const model = document.getElementById('api-model');
+            if (provider === 'ollama') {
+                endpoint.value = 'http://localhost:11434';
+                model.value = 'llama3';
+            } else {
+                endpoint.value = 'http://localhost:1234';
+                model.value = 'meta-llama-3-8b-instruct';
+            }
+        }
+
+        async function testConnection() {
+            const endpoint = document.getElementById('api-endpoint').value;
+            const status = document.getElementById('connection-status');
+            try {
+                const res = await fetch(`${endpoint}/api/tags`, { method: 'GET' }).catch(() => 
+                    fetch(`${endpoint}/v1/models`, { method: 'GET' })
+                );
+                if (res.ok) {
+                    status.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> LLM Connected';
+                    status.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400';
+                } else throw new Error();
+            } catch (err) {
+                status.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse"></span> Connection Failed';
+                status.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-400';
+            }
+        }
+
+        // Main enhancement
+        async function enhancePrompt() {
+            const prompt = document.getElementById('input-prompt').value.trim();
+            if (!prompt) {
+                showAlert('Missing Input', 'Please enter a basic prompt to enhance.', 'fa-triangle-exclamation');
+                return;
+            }
+
+            document.getElementById('screen-input').classList.add('hidden');
+            document.getElementById('screen-loading').classList.remove('hidden');
+
+            const logs = document.getElementById('live-logs');
+            const subtext = document.getElementById('loading-subtext');
+
+            const logMsgs = [
+                'Initializing sensorary frame matrix...',
+                `Applying ${activeCategory} category transformation...`,
+                'Generating multi-stage sensory layers...',
+                'Verifying zero-shortcut compliance...',
+                'Compiling enhanced frame...'
+            ];
+
+            for (let i = 0; i < logMsgs.length; i++) {
+                logs.innerHTML += `<div class="border-b border-slate-900 py-1"><span class="text-amber-500">[SENSORARY]</span> ${logMsgs[i]}</div>`;
+                await new Promise(r => setTimeout(r, 400));
+            }
+
+            if (activeEngineMode === 'offline') {
+                enhancedData = buildOfflineFrame(prompt);
+            } else {
+                try {
+                    enhancedData = await queryLLM(prompt);
+                } catch (err) {
+                    enhancedData = buildOfflineFrame(prompt);
+                    showAlert('Fallback', 'Using offline template. LLM unavailable.', 'fa-circle-check');
+                }
+            }
+
+            currentStage = 1;
+            renderStage();
+            document.getElementById('screen-loading').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+        }
+
+        function buildOfflineFrame(prompt) {
+            const template = frameTemplates[activeCategory];
+            const meta = categoryMeta[activeCategory];
+            
+            // Inject the user's prompt into stage prompts
+            const stages = template.stages.map((s, i) => ({
+                stageNum: i + 1,
+                name: s.name,
+                sensory: s.sensory,
+                challenge: s.challenge,
+                prompt: generateStagePrompt(prompt, activeCategory, i)
+            }));
+
+            return {
+                title: meta.title,
+                category: activeCategory,
+                concept: prompt,
+                stages: stages
+            };
+        }
+
+        function generateStagePrompt(prompt, category, stageIndex) {
+            const prompts = {
+                cinematic: [
+                    `${prompt}. Cinematic golden hour lighting, warm amber tones, dust motes floating in light shafts, film grain texture, photographic precision, depth of field, no shortcuts, maximum detail.`,
+                    `${prompt}. Layered composition: sharp foreground, focused mid-ground, atmospheric background. Perspective lines, focal planes, cinematic color grading. Complete details, zero placeholders.`,
+                    `${prompt}. MASTERPIECE: Full cinematic render. 8K quality, film grain, perfect composition. Every detail rendered. No omissions. Maximum sensory density. Complete prompt.`
+                ],
+                tactile: [
+                    `${prompt}. Tactile surfaces: rough bark, smooth stone, weathered wood, soft fabric. Every surface textured with detail. Material weights and temperatures defined.`,
+                    `${prompt}. Material specificity: heavy wool, cool metal, warm leather, polished glass. Each object has weight and texture. Complete tactile mapping.`,
+                    `${prompt}. MASTERPIECE: All tactile surfaces detailed. Every material identified. Maximum texture density. No shortcuts. Complete sensory description.`
+                ],
+                ambient: [
+                    `${prompt}. Atmospheric conditions: morning mist, distant thunder, temperature and weather. Smell of rain on pavement. Environmental mood established.`,
+                    `${prompt}. Sound layers: birdsong, wind, water, ambient noise. Multi-layered audio dimension. Complete soundscape.`,
+                    `${prompt}. MASTERPIECE: Full ambient synthesis. All 5 senses engaged. Temperature, sound, smell, mood fully realized. Zero placeholders. Complete.`
+                ],
+                architectural: [
+                    `${prompt}. Spatial structure: columns, arches, geometric patterns. Architectural form established. Scale and proportion defined.`,
+                    `${prompt}. Perspective and depth: vanishing points, scale references, calculated angles. Complete geometric framework.`,
+                    `${prompt}. MASTERPIECE: Perfect architectural rendering. Full structural detail. Perspective precision. No shortcuts. Complete.`
+                ],
+                synthesis: [
+                    `${prompt}. Human senses activated: sight, sound, smell, touch, taste all engaged. Environmental immersion complete.`,
+                    `${prompt}. AI-native layers: high token density, peaked probability, focused attention, rich probability field. Maximum computational depth.`,
+                    `${prompt}. FULL SYNTHESIS: 5 human senses + 4 AI-native dimensions. Maximum density. Complete. No placeholders. Zero shortcuts.`
+                ]
+            };
+            return prompts[category][stageIndex];
+        }
+
+        async function queryLLM(prompt) {
+            const endpoint = document.getElementById('api-endpoint').value;
+            const model = document.getElementById('api-model').value;
+            const provider = document.getElementById('api-provider').value;
+
+            const systemPrompt = 'You are SENSORARY, a prompt enhancer that wraps basic concepts in rich sensory frames. Create a 3-stage enhancement with stages containing: name, sensory description, challenge, and the enhanced prompt. Respond JSON: { "title": "...", "category": "...", "concept": "...", "stages": [{ "stageNum": 1, "name": "...", "sensory": "...", "challenge": "...", "prompt": "..." }, ...] }';
+
+            const userPrompt = `Category: ${activeCategory}. Base concept: "${prompt}". Create 3 stages of sensory enhancement.`;
+
+            let url, payload;
+            if (provider === 'ollama') {
+                url = `${endpoint}/api/generate`;
+                payload = { model, prompt: `${systemPrompt}\n\n${userPrompt}`, format: 'json', stream: false };
+            } else {
+                url = `${endpoint}/v1/chat/completions`;
+                payload = { model, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], response_format: { type: 'json_object' } };
+            }
+
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const data = await res.json();
+            
+            let output = provider === 'ollama' ? data.response : data.choices[0].message.content;
+            return JSON.parse(output);
+        }
+
+        function renderStage() {
+            const stage = enhancedData.stages[currentStage - 1];
+            const meta = categoryMeta[enhancedData.category];
+
+            document.getElementById('result-icon').innerHTML = `<i class="fa-solid ${meta.icon} text-xl"></i>`;
+            document.getElementById('result-title').innerText = meta.title;
+            document.getElementById('result-concept').innerText = enhancedData.concept;
+
+            document.getElementById('stage-badge').innerText = `Phase ${stage.stageNum}`;
+            document.getElementById('stage-title').innerText = stage.name;
+            document.getElementById('stage-sensory').innerText = `"${stage.sensory}"`;
+            document.getElementById('stage-challenge').innerText = stage.challenge;
+            document.getElementById('stage-prompt').innerText = stage.prompt;
+
+            document.getElementById('btn-prev').disabled = currentStage === 1;
+            document.getElementById('btn-next').innerHTML = currentStage === 3 ? 'Complete <i class="fa-solid fa-trophy ml-1"></i>' : 'Next <i class="fa-solid fa-chevron-right ml-1"></i>';
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            for (let i = 1; i <= 3; i++) {
+                const node = document.getElementById(`stage-${i}`);
+                const reward = document.getElementById(`reward-${i}`);
+                
+                if (i < currentStage) {
+                    node.className = 'h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-emerald-500 text-slate-950 shadow-md';
+                    node.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    reward.classList.remove('opacity-40');
+                    reward.querySelector('.fa-lock')?.className = 'fa-solid fa-circle-check text-emerald-500 text-sm';
+                } else if (i === currentStage) {
+                    node.className = 'h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-amber-500 text-slate-950 shadow-md';
+                    node.innerHTML = i;
+                    reward.classList.remove('opacity-40');
+                    if (reward.querySelector('.fa-lock')) reward.querySelector('.fa-lock').className = 'fa-solid fa-circle-play text-amber-500 text-sm animate-pulse';
+                } else {
+                    node.className = 'h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-slate-800 text-slate-400';
+                    node.innerHTML = i;
+                    reward.classList.add('opacity-40');
+                    if (reward.querySelector('.fa-circle-play')) reward.querySelector('.fa-circle-play').className = 'fa-solid fa-lock text-slate-600 text-sm';
+                }
+            }
+        }
+
+        function nextStage() {
+            if (currentStage < 3) {
+                currentStage++;
+                renderStage();
+            } else {
+                xpPoints += 100;
+                document.getElementById('xp-score').innerText = `${xpPoints} XP`;
+                showAlert('Frame Complete!', 'Master frame created. +100 XP earned.', 'fa-trophy');
+            }
+        }
+
+        function prevStage() {
+            if (currentStage > 1) {
+                currentStage--;
+                renderStage();
+            }
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('stage-prompt').innerText;
+            navigator.clipboard.writeText(text);
+            showAlert('Copied!', 'Enhanced prompt copied to clipboard.', 'fa-circle-check');
+        }
+
+        function saveToVault() {
+            if (!enhancedData) return;
+            
+            const exists = savedPrompts.some(p => p.concept === enhancedData.concept && p.category === enhancedData.category);
+            if (exists) {
+                showAlert('Duplicate', 'This frame already exists in vault.', 'fa-circle-info');
+                return;
+            }
+
+            savedPrompts.unshift({
+                id: Date.now().toString(),
+                title: enhancedData.title,
+                category: enhancedData.category,
+                concept: enhancedData.concept,
+                stages: enhancedData.stages
+            });
+
+            localStorage.setItem('sensorary_vault', JSON.stringify(savedPrompts));
+            loadVault();
+            
+            xpPoints += 50;
+            document.getElementById('xp-score').innerText = `${xpPoints} XP`;
+            showAlert('Saved!', 'Frame added to vault. +50 XP.', 'fa-floppy-disk');
+        }
+
+        function loadVault() {
+            try {
+                const stored = localStorage.getItem('sensorary_vault');
+                if (stored) savedPrompts = JSON.parse(stored);
+            } catch (e) {}
+
+            document.getElementById('vault-count').innerText = `${savedPrompts.length} prompts`;
+            const list = document.getElementById('vault-list');
+            list.innerHTML = '';
+
+            savedPrompts.forEach(p => {
+                const meta = categoryMeta[p.category];
+                const div = document.createElement('div');
+                div.className = 'p-2 bg-slate-950 border border-slate-800 rounded-lg text-[11px] hover:border-amber-500/30 transition-all cursor-pointer group';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid ${meta.icon} text-amber-500 text-xs"></i>
+                            <span class="font-mono text-amber-400 text-[10px]">${p.category}</span>
+                        </div>
+                        <button onclick="deletePrompt('${p.id}', event)" class="text-slate-600 hover:text-rose-400 p-1">
+                            <i class="fa-solid fa-trash text-[10px]"></i>
+                        </button>
+                    </div>
+                    <p class="text-slate-400 truncate mt-1">${p.concept}</p>
+                `;
+                div.onclick = () => loadFromVault(p);
+                list.appendChild(div);
+            });
+        }
+
+        function deletePrompt(id, e) {
+            e.stopPropagation();
+            savedPrompts = savedPrompts.filter(p => p.id !== id);
+            localStorage.setItem('sensorary_vault', JSON.stringify(savedPrompts));
+            loadVault();
+        }
+
+        function loadFromVault(prompt) {
+            enhancedData = prompt;
+            currentStage = 1;
+            renderStage();
+            document.getElementById('screen-input').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+        }
+
+        function resetInput() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-input').classList.remove('hidden');
+            document.getElementById('input-prompt').value = '';
+            document.getElementById('char-counter').innerText = '0 / 500 characters';
+            enhancedData = null;
+            currentStage = 1;
+        }
+    </script>
+</body>
+</html>

@@ -1,15 +1,41 @@
-const PEERS_API = 'http://localhost:8081/api';
+const BRAIN_API = 'http://localhost:8081/api';
+const NETWORK_API = 'http://localhost:8181/api';
 
 export async function fetchPeers() {
+  // Try brain bridge first
   try {
-    const res = await fetch(`${PEERS_API}/peers`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    return data.peers || [];
+    const res = await fetch(`${BRAIN_API}/peers`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.peers && data.peers.length > 0) {
+        console.log('🛣️ Mesh districts: Using brain bridge peers');
+        return data.peers;
+      }
+    }
   } catch (e) {
-    console.warn('Peer discovery unreachable:', e.message);
-    return [];
+    console.warn('Brain bridge peers unreachable:', e.message);
   }
+
+  // Fallback to network navigator scanner
+  try {
+    const res = await fetch(`${NETWORK_API}/scan`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.peers && data.peers.length > 0) {
+        console.log('🛣️ Mesh districts: Using network scanner peers');
+        return data.peers.map(p => ({
+          hostname: p.hostname,
+          ip: p.ip,
+          online: p.online,
+          os: p.os,
+        }));
+      }
+    }
+  } catch (e) {
+    console.warn('Network scanner unreachable:', e.message);
+  }
+
+  return [];
 }
 
 export function createRemoteDistrict(peer, index) {

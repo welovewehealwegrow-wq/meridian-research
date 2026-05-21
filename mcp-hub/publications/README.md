@@ -7,7 +7,7 @@ This repository contains the working papers, architectural frameworks, and resea
 - [LHG-WP-001: The Ambient Agent Architecture](/publications/lhg-wp-001-ambient-agent.tex)
   - Proposes a model where LLM agents arrive at a pre-computed ambient state, reducing cold-start latency by 4.1x (50.4s to 12.2s).
 - [LHG-WP-002: Persistent Context Architecture](/publications/lhg-wp-002-persistent-context.tex)
-  - Explores the requirements for cross-session and cross-machine agent persistence within a cognitive mesh.
+  - Explores the requirements for cross-session and cross-machine agent persistence within a cognitive mesh. Updated for Law 4: adds the Semantic Cognition Substrate --- a constitutional architecture with TF-IDF embeddings (9,216-term vocabulary, 692 entities), weighted graph relationships, and temporal decay for semantic resonance retrieval.
 - [LHG-WP-003: The Sensory Frame Hypothesis](/publications/lhg-wp-003-sensory-frame.tex)
   - Proposes that language models possess four AI-native senses (Token Taste, Attention Weight, Latency Texture, Probability Field) and that prompt engineering is sensory enrichment, not instruction-following.
 - [LHG-WP-004: The Oasis Experiment](/publications/lhg-wp-004-oasis-experiment.tex)

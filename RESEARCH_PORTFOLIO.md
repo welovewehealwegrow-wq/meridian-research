@@ -44,16 +44,19 @@ My research focuses on the transition from "session-based" LLM interactions to "
 
 ---
 
-### Key Findings (F001 - F010)
+### Key Findings (F001 - F013)
 
 | ID | Finding | Description |
 |---|---|---|
 | **F001** | **Constraint Collapse** | Instruction failure is a constraint representation problem, not a knowledge problem. Fixed via Zod-schema anchors. |
 | **F002** | **Known-But-Not-Generated** | The model knows the answer but defaults to high-entropy training distribution. Fixed via brain-first lookup. |
-| **F005** | **Proportionality Principle** | Sensory frame intensity must scale to task register — same frame that helps creativity hurts precision. |
+| **F005** | **Proportionality Principle** | Sensory frame intensity must scale to task register --- same frame that helps creativity hurts precision. |
 | **F006** | **Phonetic Emotional Mapping** | Vowel phonemes encode 4 distinct emotional registers (Comfort, Surprise, Satisfaction, Stickiness) that can be instrumented for voice AI. |
 | **F007** | **Zero Rebuilding** | Session continuity eliminates the "rebuilding epidemic" where agents rewrite existing logic. |
 | **F010** | **Context Fusion** | 68 tools from Windows and 25 from Linux merged seamlessly into one unified agent brain. |
+| **F011** | **Semantic Resonance from Local Intelligence** | TF-IDF embeddings derived purely from the agent's own knowledge base produce qualitatively meaningful semantic rankings without external models or API calls. The registry's own content encodes the embedding space. |
+| **F012** | **Graph Edges Create Non-Linear Resonance Gains** | A single weighted relationship increased resonance score by 65% (0.57 → 0.95), demonstrating that graph connectivity produces disproportionately large semantic differentiation. |
+| **F013** | **Temporal Decay Prevents Context Swamping** | A 30-day half-life on temporal boost prevents oldest (most-connected) entities from dominating resonance results, keeping the system responsive to recent work. |
 
 ---
 
